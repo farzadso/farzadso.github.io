@@ -41,13 +41,32 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={`${site.name} · Writing`} href="/rss.xml" />
 
-    <!-- Set the theme before first paint so there is no flash. -->
+    <!-- Set the theme before first paint so there is no flash, then keep
+         following the system while the page is open. -->
     <script is:inline>
       (() => {
-        let stored = null;
-        try { stored = localStorage.getItem('theme'); } catch {}
-        const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
-        document.documentElement.dataset.theme = stored ?? (prefersLight ? 'light' : 'dark');
+        const mq = window.matchMedia('(prefers-color-scheme: light)');
+        const system = () => (mq.matches ? 'light' : 'dark');
+        const stored = () => {
+          try { return localStorage.getItem('theme'); } catch { return null; }
+        };
+        const apply = (theme) => {
+          document.documentElement.dataset.theme = theme;
+          document.dispatchEvent(new CustomEvent('themechange', { detail: theme }));
+        };
+
+        apply(stored() ?? system());
+
+        mq.addEventListener('change', () => {
+          const choice = stored();
+          // An explicit choice only holds until the system comes round to it
+          // on its own. Then it is dropped, so the site goes back to
+          // following the system without needing a third control for it.
+          if (choice === system()) {
+            try { localStorage.removeItem('theme'); } catch {}
+          }
+          if (choice === null || choice === system()) apply(system());
+        });
       })();
     </script>
   </head>
