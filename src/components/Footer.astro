@@ -1,12 +1,11 @@
 ---
 import { site } from '../data/site';
-const year = new Date().getFullYear();
 import { external } from '../lib/links';
 ---
 
 <footer>
   <div class="shell inner">
-    <p class="mono">&copy; {year} {site.name} &nbsp;·&nbsp; Toronto</p>
+    <p class="mono">{site.name}</p>
     <ul>
       <li><a class="mono link-quiet" href={`mailto:${site.email}`}>Email</a></li>
       <li><a class="mono link-quiet" href={site.github} {...external(site.github, "me")}>GitHub</a></li>

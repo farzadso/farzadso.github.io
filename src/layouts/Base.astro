@@ -6,7 +6,6 @@ import '../styles/global.css';
 import { site } from '../data/site';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import FontLab from '../components/FontLab.astro';
 
 interface Props {
   title?: string;
@@ -106,7 +105,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         }
       }
     </script>
-    {import.meta.env.DEV && <FontLab />}
 
     <script>
       // Reveal on scroll. Children of [data-reveal-group] get a stagger index.

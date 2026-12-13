@@ -155,6 +155,7 @@ export const stack: Tool[] = [
   { label: 'PostgreSQL', slug: 'postgresql' },
   { label: 'MongoDB', slug: 'mongodb' },
   { label: 'Redis', slug: 'redis' },
+  { label: 'Kafka', slug: 'apachekafka' },
   { label: 'Docker', slug: 'docker' },
   { label: 'Kubernetes', slug: 'kubernetes' },
   { label: 'Terraform', slug: 'terraform' },
