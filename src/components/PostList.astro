@@ -32,19 +32,30 @@ const fmt = (d: Date) =>
   li { border-top: 1px solid var(--rule); }
   li:last-child { border-bottom: 1px solid var(--rule); }
 
+  /* Narrow: one column, the date above the title. Set side by side, the
+     title sat in an auto track and took the width it wanted, which left
+     the date squeezed down to a word a line. */
   a {
     display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0.35rem 1.5rem;
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
     align-items: baseline;
     text-decoration: none;
     padding-block: 1.15rem;
     transition: padding 0.4s var(--ease-out-soft);
   }
 
+  /* Nothing hovers at this width, so the arrow would only hold an empty
+     row open. */
+  .arrow { display: none; }
+
   @media (min-width: 46rem) {
-    a { grid-template-columns: 8.5rem minmax(0, 1fr) auto; }
+    a {
+      grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+      gap: 0.35rem 1.5rem;
+    }
     time { grid-row: 1; }
+    .arrow { display: block; }
   }
 
   time { font-size: var(--step--2); order: -1; }
