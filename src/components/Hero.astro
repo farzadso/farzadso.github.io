@@ -37,7 +37,7 @@ import { external } from '../lib/links';
     <ul class="actions rise" style="--i: 18">
       {links.map((link) => (
         <li class={'card' in link ? 'peek' : undefined} data-peek={'card' in link ? '' : undefined}>
-          {'card' in link && <ProfileCard kind={link.card} />}
+          {'card' in link && <ProfileCard kind={link.card} href={link.href} />}
           <a href={link.href} aria-label={link.label} {...external(link.href)}>
             <span class="ico" aria-hidden="true">
               {link.icon === 'mail' && (

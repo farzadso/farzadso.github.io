@@ -4,15 +4,23 @@
 // own, because the GitHub profile text is years out of date.
 import { site } from '../data/site';
 import gh from '../data/github.json';
+import { external } from '../lib/links';
 
-interface Props { kind: 'github' | 'linkedin'; }
-const { kind } = Astro.props;
+interface Props { kind: 'github' | 'linkedin'; href: string; }
+const { kind, href } = Astro.props;
 
 const headline = 'Founding Lead Engineer at Supademo';
 const avatar = '/assets/profile/avatar.png';
 ---
 
-<span class={`card card-${kind}`} data-card aria-hidden="true">
+<a
+  class={`card card-${kind}`}
+  data-card
+  href={href}
+  aria-hidden="true"
+  tabindex="-1"
+  {...external(href)}
+>
   {kind === 'linkedin' && <span class="cover" />}
 
   <span class="top">
@@ -39,7 +47,7 @@ const avatar = '/assets/profile/avatar.png';
 
     {kind === 'linkedin' && <span class="pill">Connect</span>}
   </span>
-</span>
+</a>
 
 <style>
   .card {
@@ -58,6 +66,7 @@ const avatar = '/assets/profile/avatar.png';
     background: var(--card-bg);
     box-shadow: var(--card-shadow);
     text-align: left;
+    text-decoration: none;
     /* Hidden by default and inert, so it never swallows a pointer or a tap
        before it is asked for. */
     opacity: 0;
@@ -233,7 +242,9 @@ const avatar = '/assets/profile/avatar.png';
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     for (const peek of document.querySelectorAll<HTMLElement>('[data-peek]')) {
       const card = peek.querySelector<HTMLElement>('[data-card]');
-      const anchor = peek.querySelector<HTMLElement>('a');
+      // The card is a link itself and comes first in the markup, so this has
+      // to ask for the one that is not the card.
+      const anchor = peek.querySelector<HTMLElement>('a:not([data-card])');
       if (!card || !anchor) continue;
 
       // The load animation leaves a transform on the elements above this
@@ -274,26 +285,38 @@ const avatar = '/assets/profile/avatar.png';
       let idle = 0;
       let open = 0;
 
+      let closing = 0;
+
       const show = () => {
         window.clearTimeout(idle);
+        window.clearTimeout(closing);
         window.clearTimeout(open);
+        if (card.hasAttribute('data-open')) return;
         // Measure before it is shown, so it never paints at the old spot.
         release ??= autoUpdate(anchor, card, place);
         open = window.setTimeout(() => card.setAttribute('data-open', ''), 120);
       };
 
+      // The card sits on the body now, not inside the link, so leaving the
+      // link is not the same as leaving the card. It closes on a delay, which
+      // both carries the pointer across the gap between the two and keeps the
+      // card alive while the pointer is on it.
       const hide = () => {
         window.clearTimeout(open);
-        card.removeAttribute('data-open');
-        // Hold the watcher briefly so the card does not jump while it fades.
-        idle = window.setTimeout(() => {
-          release?.();
-          release = null;
-        }, 400);
+        closing = window.setTimeout(() => {
+          card.removeAttribute('data-open');
+          // Hold the watcher a moment longer so it does not jump as it fades.
+          idle = window.setTimeout(() => {
+            release?.();
+            release = null;
+          }, 400);
+        }, 160);
       };
 
-      peek.addEventListener('pointerenter', show);
-      peek.addEventListener('pointerleave', hide);
+      for (const el of [peek, card]) {
+        el.addEventListener('pointerenter', show);
+        el.addEventListener('pointerleave', hide);
+      }
       anchor.addEventListener('focus', show);
       anchor.addEventListener('blur', hide);
       window.addEventListener('blur', hide);
