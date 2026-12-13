@@ -54,11 +54,9 @@ const avatar = '/assets/profile/avatar.png';
     display: block;
     overflow: hidden;
     border-radius: 12px;
-    border: 1px solid var(--rule-strong);
-    background: var(--ground-raised);
-    box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.04) inset,
-      0 18px 40px -12px rgba(0, 0, 0, 0.7);
+    border: 1px solid var(--card-edge);
+    background: var(--card-bg);
+    box-shadow: var(--card-shadow);
     text-align: left;
     /* Hidden by default and inert, so it never swallows a pointer or a tap
        before it is asked for. */
@@ -78,12 +76,42 @@ const avatar = '/assets/profile/avatar.png';
     transform: translate3d(0, -6px, 0) scale(0.97);
   }
 
+  /* --- Palette -------------------------------------------------------
+     The card is drawn in the page's own colours. A pure white panel and a
+     saturated platform blue sat outside the warm palette, and in the light
+     theme they read as a foreign widget dropped on the page. The blue is
+     kept, because it is what makes the card read as LinkedIn at a glance,
+     but pulled towards the ink until it sits in the same room. */
+
+  .card {
+    --card-bg: var(--ground-raised);
+    --card-edge: var(--rule-strong);
+    --card-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.04) inset,
+      0 18px 40px -14px rgba(0, 0, 0, 0.65);
+    --band-from: #22405c;
+    --band-to: #3a6b96;
+    --band-ink: #e8eef4;
+  }
+
+  :global(html[data-theme='light']) .card {
+    /* Warm white, a shade off the cream ground, rather than pure white. */
+    --card-bg: #fffdf9;
+    --card-edge: #ddd4c8;
+    --card-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.6) inset,
+      0 16px 34px -14px rgba(74, 56, 38, 0.28);
+    --band-from: #3c5f84;
+    --band-to: #6d93b8;
+    --band-ink: #ffffff;
+  }
+
   /* --- LinkedIn: a cover band with the face sitting over it ----------- */
 
   .cover {
     display: block;
     height: 3.5rem;
-    background: linear-gradient(118deg, #1a4e8a, #2f7fd4 55%, #4a9ae6);
+    background: linear-gradient(118deg, var(--band-from), var(--band-to));
   }
 
   .card-linkedin .top { display: block; padding: 0 1rem; margin-top: -2.1rem; }
@@ -91,7 +119,7 @@ const avatar = '/assets/profile/avatar.png';
   .card-linkedin .face {
     width: 4rem;
     height: 4rem;
-    border: 2px solid var(--ground-raised);
+    border: 2px solid var(--card-bg);
   }
 
   .card-linkedin .body { padding: 0.55rem 1rem 1rem; }
@@ -106,8 +134,8 @@ const avatar = '/assets/profile/avatar.png';
     margin-top: 0.75rem;
     padding: 0.3rem 0.95rem;
     border-radius: 999px;
-    background: #2f7fd4;
-    color: #fff;
+    background: var(--band-to);
+    color: var(--band-ink);
     font-size: var(--step--2);
     letter-spacing: 0.01em;
   }
@@ -153,7 +181,7 @@ const avatar = '/assets/profile/avatar.png';
     display: block;
     border-radius: 50%;
     object-fit: cover;
-    background: var(--ground-sunken);
+    background: var(--rule);
   }
 
   .name {
