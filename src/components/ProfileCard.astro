@@ -1,0 +1,190 @@
+---
+// The card that lifts out of a social link on hover. The numbers come from
+// GitHub, refreshed by scripts/profile/fetch.mjs; the words are the site's
+// own, because the GitHub profile text is years out of date.
+import { site } from '../data/site';
+import gh from '../data/github.json';
+
+interface Props { kind: 'github' | 'linkedin'; }
+const { kind } = Astro.props;
+
+const headline = 'Founding Lead Engineer at Supademo';
+const avatar = '/assets/profile/avatar.png';
+---
+
+<span class={`card card-${kind}`} aria-hidden="true">
+  {kind === 'linkedin' && <span class="cover" />}
+
+  <span class="top">
+    <img class="face" src={avatar} width="200" height="200" alt="" loading="lazy" decoding="async" />
+    {kind === 'github' && (
+      <span class="who">
+        <span class="name">{site.name}</span>
+        <span class="handle mono">@{gh.login}</span>
+      </span>
+    )}
+  </span>
+
+  <span class="body">
+    {kind === 'linkedin' && <span class="name">{site.name}</span>}
+    <span class="line">{headline}</span>
+    <span class="line dim">{site.location}</span>
+
+    {kind === 'github' && (
+      <span class="stats mono">
+        <span><b>{gh.followers}</b> followers</span>
+        <span><b>{gh.repos}</b> repos</span>
+      </span>
+    )}
+
+    {kind === 'linkedin' && <span class="pill">Connect</span>}
+  </span>
+</span>
+
+<style>
+  .card {
+    position: absolute;
+    bottom: calc(100% + 0.85rem);
+    left: 0;
+    z-index: 30;
+    width: 19rem;
+    display: block;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid var(--rule-strong);
+    background: var(--ground-raised);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.04) inset,
+      0 18px 40px -12px rgba(0, 0, 0, 0.7);
+    text-align: left;
+    /* Hidden by default and inert, so it never swallows a pointer or a tap
+       before it is asked for. */
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(0, 6px, 0) scale(0.97);
+    transform-origin: 2rem 100%;
+    transition:
+      opacity 0.18s var(--ease),
+      transform 0.26s var(--ease-out-soft),
+      visibility 0s linear 0.2s;
+  }
+
+  /* --- LinkedIn: a cover band with the face sitting over it ----------- */
+
+  .cover {
+    display: block;
+    height: 3.5rem;
+    background: linear-gradient(118deg, #1a4e8a, #2f7fd4 55%, #4a9ae6);
+  }
+
+  .card-linkedin .top { display: block; padding: 0 1rem; margin-top: -2.1rem; }
+
+  .card-linkedin .face {
+    width: 4rem;
+    height: 4rem;
+    border: 2px solid var(--ground-raised);
+  }
+
+  .card-linkedin .body { padding: 0.55rem 1rem 1rem; }
+
+  /* These are spans, so each one that holds layout has to be told to be a
+     block; left inline, the padding does not hold and the text escapes the
+     card's width. */
+  .body { display: block; }
+
+  .pill {
+    display: inline-block;
+    margin-top: 0.75rem;
+    padding: 0.3rem 0.95rem;
+    border-radius: 999px;
+    background: #2f7fd4;
+    color: #fff;
+    font-size: var(--step--2);
+    letter-spacing: 0.01em;
+  }
+
+  /* --- GitHub: a header row, then the detail ------------------------- */
+
+  .card-github .top {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.95rem 1rem 0;
+  }
+
+  .card-github .face { width: 2.6rem; height: 2.6rem; }
+
+  .who { display: grid; gap: 0.1rem; min-width: 0; }
+
+  /* .mono upper-cases by default; a GitHub handle is lower case. */
+  .handle {
+    font-size: var(--step--2);
+    color: var(--ink-faint);
+    text-transform: none;
+    letter-spacing: 0.04em;
+  }
+
+  .card-github .body { padding: 0.6rem 1rem 1rem; }
+
+  .stats {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.7rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--rule);
+    font-size: var(--step--2);
+    color: var(--ink-faint);
+  }
+
+  .stats b { color: var(--ink-dim); font-weight: 500; }
+
+  /* --- Shared ------------------------------------------------------- */
+
+  .face {
+    display: block;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--ground-sunken);
+  }
+
+  .name {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  .line {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: var(--step--1);
+    line-height: 1.35;
+    color: var(--ink-dim);
+  }
+
+  .line.dim { color: var(--ink-faint); margin-top: 0.15rem; }
+
+  /* --- When it shows -------------------------------------------------
+     Only where there is a real pointer to hover with. The trigger class
+     sits on the parent, which belongs to whichever component used this
+     one, so the selector has to reach outside this file's scope. */
+
+  @media (hover: hover) and (pointer: fine) {
+    :global(.peek:hover) .card,
+    :global(.peek:focus-within) .card {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition-delay: 0.12s, 0.12s, 0s;
+    }
+  }
+
+  @media not all and (hover: hover), not all and (pointer: fine) {
+    .card { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card { transform: none; transition: opacity 0.12s linear, visibility 0s linear 0.12s; }
+  }
+</style>
