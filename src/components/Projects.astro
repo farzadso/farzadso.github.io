@@ -1,5 +1,6 @@
 ---
 import { projects } from '../data/site';
+import { external } from '../lib/links';
 ---
 
 <section class="section" id="work">
@@ -25,7 +26,7 @@ import { projects } from '../data/site';
               <p class="meta">
                 <span class="mono stack">{project.stack.join(' · ')}</span>
                 {project.links.map((link) => (
-                  <a class="mono link-quiet" href={link.href}>{link.label}</a>
+                  <a class="mono link-quiet" href={link.href} {...external(link.href)}>{link.label}</a>
                 ))}
               </p>
             </div>
