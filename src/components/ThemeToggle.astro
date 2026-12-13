@@ -84,8 +84,17 @@
 
   const label = (next: string) => `Switch to ${next === 'light' ? 'dark' : 'light'} theme`;
 
+  const system = () =>
+    window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
     button.setAttribute('aria-label', label(document.documentElement.dataset.theme ?? 'dark'));
+
+    // The system can move the theme out from under the button, so the label
+    // follows the theme rather than only the click that set it.
+    document.addEventListener('themechange', (e) => {
+      button.setAttribute('aria-label', label((e as CustomEvent<string>).detail));
+    });
 
     button.addEventListener('click', (event) => {
       const root = document.documentElement;
@@ -93,7 +102,12 @@
 
       const commit = () => {
         root.dataset.theme = next;
-        try { localStorage.setItem('theme', next); } catch {}
+        // Only record a choice that disagrees with the system. Choosing what
+        // the system already says means following it again.
+        try {
+          if (next === system()) localStorage.removeItem('theme');
+          else localStorage.setItem('theme', next);
+        } catch {}
         button.setAttribute('aria-label', label(next));
       };
 
