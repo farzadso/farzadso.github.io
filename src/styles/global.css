@@ -19,6 +19,12 @@
   --accent-dim:    #c33a20;
   --accent-wash:   rgba(255, 77, 46, 0.09);
 
+  /* The divider between sections. A pinked edge rather than a ruled one:
+     the shape is a mask, so the colour still comes from --rule and the
+     light theme needs no second copy of it. */
+  --zig-h: 7px;
+  --zig: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='7'%3E%3Cpath d='M0 3.5 2.25 1.5 6.75 5.5 11.25 1.5 15.75 5.5 18 3.5' fill='none' stroke='%23fff' stroke-width='1.1' stroke-linejoin='round'/%3E%3C/svg%3E");
+
   --font-display: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', monospace;
@@ -159,7 +165,32 @@ em { font-style: normal; color: var(--ink); }
 /* Section head: a counter in mono, a hairline, a serif title. */
 .section {
   padding-block: clamp(3.5rem, 2rem + 7vw, 7rem);
-  border-top: 1px solid var(--rule);
+  position: relative;
+}
+
+.section::before,
+.zigzag {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--zig-h);
+  background: var(--rule);
+  pointer-events: none;
+  -webkit-mask-image: var(--zig);
+  mask-image: var(--zig);
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-size: 18px var(--zig-h);
+  mask-size: 18px var(--zig-h);
+}
+
+/* A straight 1px line is the fallback where masks are not supported, so the
+   sections never run into each other. */
+@supports not ((-webkit-mask-image: url('')) or (mask-image: url(''))) {
+  .section { border-top: 1px solid var(--rule); }
+  .section::before { display: none; }
 }
 
 .section-head {
