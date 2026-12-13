@@ -193,6 +193,26 @@ import ToolIcon from './ToolIcon.astro';
     gap: 0.45rem;
   }
 
+  /* Dock-style magnification: the one under the pointer grows most and its
+     immediate neighbours a little, so the row swells rather than one pill
+     popping out of it. */
+  .stack li {
+    transform: scale(1);
+    transition:
+      border-color 0.3s var(--ease),
+      color 0.3s var(--ease),
+      transform 0.22s cubic-bezier(0.34, 1.4, 0.64, 1);
+    will-change: transform;
+  }
+
+  .stack:hover li:hover { transform: scale(1.14); }
+
+  .stack:hover li:hover + li,
+  .stack:hover li:has(+ li:hover) { transform: scale(1.06); }
+
+  .stack:hover li:hover + li + li,
+  .stack:hover li:has(+ li + li:hover) { transform: scale(1.02); }
+
   .stack li {
     display: inline-flex;
     align-items: center;
@@ -203,11 +223,22 @@ import ToolIcon from './ToolIcon.astro';
     border: 1px solid var(--rule);
     border-radius: 999px;
     padding: 0.35rem 0.75rem 0.35rem 0.6rem;
-    transition: border-color 0.3s var(--ease), color 0.3s var(--ease);
   }
 
   .stack li:hover { border-color: var(--rule-strong); color: var(--ink); }
   /* Hovering a tool brings up its own brand colour. */
   .stack li:hover :global(.ti) { opacity: 1; color: var(--brand-d); }
   :global(html[data-theme='light']) .stack li:hover :global(.ti) { color: var(--brand-l); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stack li,
+    .stack:hover li:hover,
+    .stack:hover li:hover + li,
+    .stack:hover li:has(+ li:hover),
+    .stack:hover li:hover + li + li,
+    .stack:hover li:has(+ li + li:hover) {
+      transform: none;
+      transition: border-color 0.3s var(--ease), color 0.3s var(--ease);
+    }
+  }
 </style>
