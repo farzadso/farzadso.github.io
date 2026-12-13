@@ -197,13 +197,19 @@ import ToolIcon from './ToolIcon.astro';
      grow into it and trade the hover back and forth, which read as a shake. */
   .stack li {
     transform: scale(1);
+    transform-origin: center;
     transition:
-      border-color 0.3s var(--ease),
-      color 0.3s var(--ease),
-      transform 0.18s var(--ease-out-soft);
+      border-color 0.2s var(--ease),
+      color 0.2s var(--ease),
+      transform 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
   }
 
-  .stack li:hover { transform: scale(1.07); }
+  /* Promoted only while the row is in use, so the browser scales a cached
+     layer instead of re-rasterising the text and the hairline border on every
+     frame, which is what made the growth shimmer. */
+  .stack:hover li { will-change: transform; }
+
+  .stack li:hover { transform: scale(1.06); }
 
   .stack li {
     display: inline-flex;
