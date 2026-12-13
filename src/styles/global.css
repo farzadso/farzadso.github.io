@@ -26,6 +26,13 @@
   --zig-w: 30px;
   --zig: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='12'%3E%3Cpath d='M0 6 3.75 2 11.25 10 18.75 2 26.25 10 30 6' fill='none' stroke='%23fff' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E");
 
+  /* The header's own edge. Deliberately out of step with the section
+     dividers: taller teeth, a wider pitch, and a long rise against a short
+     fall, so it reads as a torn strip rather than the same serration. */
+  --zag-h: 16px;
+  --zag-w: 44px;
+  --zag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='16'%3E%3Cpath d='M0 8 8 3 14 13 30 3 36 13 44 8' fill='none' stroke='%23fff' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E");
+
   --font-display: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', monospace;
