@@ -1,4 +1,6 @@
 ---
+import GrowceryMark from './GrowceryMark.astro';
+
 const facts = [
   ['Platform', 'iOS, Apple Watch, widgets'],
   ['App', 'SwiftUI, Firebase, offline-first'],
@@ -17,8 +19,11 @@ const detail = [
 <section class="section" id="growcery">
   <div class="shell">
     <div class="section-head" data-reveal>
-      <p class="mono">01 / Shipped</p>
-      <h2>Growcery</h2>
+      <p class="mono">01 / Live</p>
+      <div class="title">
+        <GrowceryMark size={44} />
+        <h2>Growcery</h2>
+      </div>
     </div>
 
     <div class="grid">
@@ -64,6 +69,17 @@ const detail = [
 </section>
 
 <style>
+  /* The mark sits out of flow so the heading, not the SVG's bottom edge,
+     sets the baseline the section label aligns to. */
+  .title { position: relative; padding-left: 3.6rem; }
+
+  .title :global(.mark) {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
   .grid {
     display: grid;
     gap: clamp(2.5rem, 1rem + 5vw, 4.5rem);
@@ -89,8 +105,8 @@ const detail = [
     position: relative;
     padding-left: 1.5rem;
     color: var(--ink-dim);
-    font-size: 0.95rem;
-    line-height: 1.6;
+    font-size: var(--step--1);
+    line-height: 1.62;
   }
 
   /* A hairline tick rather than a bullet. */
@@ -117,8 +133,8 @@ const detail = [
     align-items: center;
     gap: 0.55rem;
     text-decoration: none;
-    font-size: 0.8rem;
-    padding: 0.6rem 1.1rem;
+    font-size: var(--step--1);
+    padding: 0.65rem 1.2rem;
     border: 1px solid var(--rule-strong);
     border-radius: 999px;
     transition: border-color 0.3s var(--ease), background 0.3s var(--ease), color 0.3s var(--ease);
@@ -130,7 +146,7 @@ const detail = [
     color: var(--accent);
   }
 
-  .links .link-quiet { font-size: 0.68rem; text-decoration: none; }
+  .links .link-quiet { font-size: var(--step--2); text-decoration: none; }
 
   aside { border-top: 1px solid var(--rule); padding-top: 1.5rem; }
 
@@ -146,18 +162,18 @@ const detail = [
 
   .row { display: grid; gap: 0.3rem; }
 
-  dt { font-size: 0.6rem; letter-spacing: 0.15em; }
+  dt { font-size: var(--step--2); letter-spacing: 0.13em; }
 
   dd {
     margin: 0;
-    font-size: 0.88rem;
+    font-size: var(--step--1);
     color: var(--ink);
     line-height: 1.45;
   }
 
   .note {
     margin: 1.75rem 0 0;
-    font-size: 0.58rem;
+    font-size: var(--step--2);
     color: var(--ink-faint);
     padding-top: 1rem;
     border-top: 1px solid var(--rule);

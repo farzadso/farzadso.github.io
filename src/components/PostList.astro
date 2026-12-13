@@ -47,7 +47,7 @@ const fmt = (d: Date) =>
     time { grid-row: 1; }
   }
 
-  time { font-size: 0.6rem; order: -1; }
+  time { font-size: var(--step--2); order: -1; }
 
   .title {
     font-family: var(--font-display);
@@ -60,7 +60,7 @@ const fmt = (d: Date) =>
   }
 
   .arrow {
-    font-size: 0.75rem;
+    font-size: var(--step--1);
     opacity: 0;
     transform: translateX(-0.4rem);
     transition: opacity 0.35s var(--ease), transform 0.35s var(--ease-out-soft);
