@@ -26,6 +26,11 @@ const lines = text.split('\n');
     inherits: false;
   }
 
+  @property --dx { syntax: '<length>'; initial-value: 0px; inherits: false; }
+  @property --dy { syntax: '<length>'; initial-value: 0px; inherits: false; }
+  @property --rot { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+  @property --sc { syntax: '<number>'; initial-value: 1; inherits: false; }
+
   .lens {
     font-size: var(--step-4);
     letter-spacing: -0.04em;
@@ -41,7 +46,10 @@ const lines = text.split('\n');
     font-variation-settings:
       'opsz' calc(14 + var(--t) * 44),
       'wght' calc(290 + var(--t) * 420);
-    transform: translate3d(0, calc(var(--t) * -0.045em), 0);
+    transform:
+      translate3d(var(--dx), calc(var(--dy) + var(--t) * -0.045em), 0)
+      rotate(var(--rot))
+      scale(var(--sc));
     color: color-mix(in oklab, var(--ink) calc(100% - var(--t) * 45%), var(--accent));
     transition:
       --t 0.26s var(--ease-out-soft),
@@ -49,6 +57,20 @@ const lines = text.split('\n');
       color 0.3s var(--ease);
   }
 
+
+  /* Struck apart: pieces leave fast and decelerate, like something hit them. */
+  .lens[data-broken] .g {
+    transition:
+      transform 0.55s cubic-bezier(0.14, 0.86, 0.28, 1),
+      color 0.3s var(--ease);
+  }
+
+  /* Coming back: a little overshoot so they settle rather than stop dead. */
+  .lens[data-mending] .g {
+    transition:
+      transform 0.82s cubic-bezier(0.22, 1.12, 0.36, 1),
+      color 0.3s var(--ease);
+  }
 
   /* Load: the type is struck heavy and settles into place. */
   .g {
@@ -59,13 +81,13 @@ const lines = text.split('\n');
   @keyframes set-type {
     from {
       opacity: 0;
-      transform: translate3d(0, 0.38em, 0);
+      transform: translate3d(0, 0.38em, 0) rotate(0deg) scale(1);
       filter: blur(11px);
     }
     60% { opacity: 1; }
     to {
       opacity: 1;
-      transform: translate3d(0, 0, 0);
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
       filter: blur(0);
     }
   }
@@ -111,9 +133,104 @@ const lines = text.split('\n');
 
     const clear = () => glyphs.forEach((g) => g.style.setProperty('--t', '0'));
 
+    // --- Struck apart on click, back together when the pointer leaves -------
+
+    let broken = false;
+    let mendTimer = 0;
+
+    const scatter = (px: number, py: number) => {
+      measure();
+      clearTimeout(mendTimer);
+      lens.removeAttribute('data-mending');
+      lens.setAttribute('data-broken', '');
+      broken = true;
+
+      // The heading spans the column, so a click to the right of the last
+      // letter would shove every piece one way. Pull the impact back onto the
+      // text itself, and it always reads as a blow landing on the name.
+      const xs = centres.map((c) => c.x);
+      const ys = centres.map((c) => c.y);
+      const hitX = Math.min(Math.max(px, Math.min(...xs)), Math.max(...xs));
+      const hitY = Math.min(Math.max(py, Math.min(...ys)), Math.max(...ys));
+
+      // The hero clips its own overflow, so a piece thrown past the edge is
+      // simply cut in half. Fence the debris into the section with a margin.
+      const field = (lens.closest('[data-glow]') ?? lens).getBoundingClientRect();
+      const lensBox = lens.getBoundingClientRect();
+      const bounds = {
+        top: lensBox.top - 24,
+        bottom: lensBox.bottom + 10,
+        left: field.left + 10,
+        right: field.right - 10,
+      };
+
+      for (let i = 0; i < glyphs.length; i++) {
+        const c = centres[i];
+        if (!c) continue;
+
+        let vx = c.x - hitX;
+        let vy = c.y - hitY;
+        const d = Math.hypot(vx, vy) || 1;
+        vx /= d;
+        vy /= d;
+
+        // Gentler than a true explosion. A hard outward shove gave every
+        // letter nearly the same vector and they ended up stacked.
+        const force = 72 / (1 + d / 170);
+        const jitter = 0.7 + Math.random() * 0.6;
+
+        // Neighbours alternate up and down, which guarantees they come apart
+        // instead of landing on each other.
+        const lean = (i % 2 === 0 ? -1 : 1) * (11 + Math.random() * 15);
+
+        const g = glyphs[i]!;
+        const r = g.getBoundingClientRect();
+
+        let dx = vx * force * jitter + (Math.random() - 0.5) * 20;
+        dx = Math.min(Math.max(dx, bounds.left - r.left), bounds.right - r.right);
+
+        // A small lift, so it reads as a knock rather than a slide.
+        let dy = vy * force * jitter + lean - 4;
+        dy = Math.max(dy, bounds.top - r.top);
+        dy = Math.min(dy, bounds.bottom - r.bottom);
+
+        g.style.setProperty('--t', '0');
+        g.style.setProperty('--dx', `${dx.toFixed(1)}px`);
+        g.style.setProperty('--dy', `${dy.toFixed(1)}px`);
+        g.style.setProperty('--rot', `${((Math.random() - 0.5) * 30 * jitter).toFixed(1)}deg`);
+        g.style.setProperty('--sc', (0.93 + Math.random() * 0.12).toFixed(3));
+      }
+    };
+
+    const mend = () => {
+      if (!broken) return;
+      broken = false;
+      lens.removeAttribute('data-broken');
+      lens.setAttribute('data-mending', '');
+
+      for (const g of glyphs) {
+        g.style.setProperty('--dx', '0px');
+        g.style.setProperty('--dy', '0px');
+        g.style.setProperty('--rot', '0deg');
+        g.style.setProperty('--sc', '1');
+      }
+
+      // Hand the lens transition back once everything has settled.
+      mendTimer = window.setTimeout(() => lens.removeAttribute('data-mending'), 860);
+    };
+
+    lens.addEventListener('pointerdown', (e) => {
+      scatter(e.clientX, e.clientY);
+      // A touch never fires pointerleave, so on a phone the pieces would stay
+      // scattered for good. Put them back on their own instead.
+      if (e.pointerType !== 'mouse') window.setTimeout(mend, 1500);
+    });
+    lens.addEventListener('pointerleave', mend);
+
     let frame = 0;
     let pending: [number, number] | null = null;
     const onMove = (e: PointerEvent) => {
+      if (broken) return;
       pending = [e.clientX, e.clientY];
       if (frame) return;
       frame = requestAnimationFrame(() => {
@@ -135,6 +252,7 @@ const lines = text.split('\n');
       // No pointer: sweep a wave across the name so it still breathes.
       const start = performance.now();
       const tick = (now: number) => {
+        if (broken) return requestAnimationFrame(tick);
         const elapsed = (now - start) / 1000;
         const period = 5.2;
         const phase = (elapsed % period) / period;
