@@ -21,14 +21,14 @@ const lines = text.split('\n');
 <span class="reticle" data-reticle aria-hidden="true">
   <span class="ring">
     <svg viewBox="0 0 40 40" width="40" height="40" fill="none" aria-hidden="true">
-      <circle cx="20" cy="20" r="15.5" stroke="currentColor" stroke-width="1" opacity="0.5" />
+      <circle cx="20" cy="20" r="15.5" stroke="currentColor" stroke-width="1.4" opacity="0.75" />
       <path
         d="M20 1.5v6M20 32.5v6M1.5 20h6M32.5 20h6"
         stroke="currentColor"
-        stroke-width="1.25"
+        stroke-width="1.75"
         stroke-linecap="round"
       />
-      <circle cx="20" cy="20" r="1.75" fill="currentColor" />
+      <circle cx="20" cy="20" r="2.1" fill="currentColor" />
     </svg>
   </span>
   <span class="tag mono" data-tag-idle>Click</span>
@@ -66,6 +66,10 @@ const lines = text.split('\n');
     height: 0;
     z-index: 40;
     color: var(--accent);
+    /* The reticle sits on top of the name, and the glyphs under the pointer
+       are tinted the same accent, so the two cancelled each other out. A
+       halo in the ground colour cuts it back out of whatever is behind it. */
+    --halo: rgba(7, 6, 6, 0.92);
     pointer-events: none;
     /* No transition here: this follows the pointer and must not lag. */
     transform: translate3d(var(--x, -200px), var(--y, -200px), 0);
@@ -76,6 +80,10 @@ const lines = text.split('\n');
   .tag {
     position: absolute;
     opacity: 0;
+    filter:
+      drop-shadow(0 0 1px var(--halo))
+      drop-shadow(0 0 3px var(--halo))
+      drop-shadow(0 0 7px var(--halo));
     transition:
       opacity 0.2s var(--ease),
       transform 0.28s var(--ease-out-soft);
@@ -125,6 +133,10 @@ const lines = text.split('\n');
   .reticle[data-on][data-press] .ring {
     transform: translate(-50%, -50%) scale(0.78) rotate(0deg);
     transition-duration: 0.1s;
+  }
+
+  :global(html[data-theme='light']) .reticle {
+    --halo: rgba(250, 247, 242, 0.95);
   }
 
   @media (prefers-reduced-motion: reduce) {
