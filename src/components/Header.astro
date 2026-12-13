@@ -49,11 +49,37 @@ const nav = [
     z-index: 20;
     backdrop-filter: blur(14px) saturate(140%);
     background: color-mix(in oklab, var(--ground) 80%, transparent);
-    border-bottom: 1px solid transparent;
-    transition: border-color 0.4s var(--ease);
   }
 
-  .head[data-scrolled] { border-bottom-color: var(--rule); }
+  /* The edge hangs below the bar, so the header reads as a torn strip laid
+     over the page rather than a ruled box. It fades in with the scroll, the
+     same as the hairline it replaces. */
+  .head::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: var(--zag-h);
+    background: var(--rule);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s var(--ease);
+    -webkit-mask-image: var(--zag);
+    mask-image: var(--zag);
+    -webkit-mask-repeat: repeat-x;
+    mask-repeat: repeat-x;
+    -webkit-mask-size: var(--zag-w) var(--zag-h);
+    mask-size: var(--zag-w) var(--zag-h);
+  }
+
+  .head[data-scrolled]::after { opacity: 1; }
+
+  @supports not ((-webkit-mask-image: url('')) or (mask-image: url(''))) {
+    .head { border-bottom: 1px solid transparent; transition: border-color 0.4s var(--ease); }
+    .head[data-scrolled] { border-bottom-color: var(--rule); }
+    .head::after { display: none; }
+  }
 
   .head-inner {
     display: flex;
