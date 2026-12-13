@@ -1,5 +1,6 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
+import CommandPalette from './CommandPalette.astro';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const onHome = path === '/';
@@ -34,7 +35,10 @@ const nav = [
       </ul>
     </nav>
 
-    <ThemeToggle />
+    <div class="tools">
+      <CommandPalette />
+      <ThemeToggle />
+    </div>
   </div>
 </header>
 
@@ -56,6 +60,12 @@ const nav = [
     align-items: center;
     gap: clamp(0.75rem, 2vw, 1.5rem);
     min-height: 4.5rem;
+  }
+
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   .sig {
