@@ -11,8 +11,7 @@ const links = [
 import { external } from '../lib/links';
 ---
 
-<section class="hero" data-glow>
-  <div class="glow" aria-hidden="true"></div>
+<section class="hero" data-glow style={`--glow-color:#ff4d2e`}>
 
   <div class="shell">
     <p class="mono where rise" style="--i: 0">
@@ -23,7 +22,7 @@ import { external } from '../lib/links';
     <NameLens text={'Farzad\nSoltani'} />
 
     <p class="lede rise" style="--i: 16">
-      Lead software engineer. I build products end to end, from <em>SwiftUI</em>{' '}
+      Lead software engineer. I build products end to end, from SwiftUI
       on the device down to the infrastructure underneath, and I ship them.
     </p>
 
@@ -70,21 +69,6 @@ import { external } from '../lib/links';
     padding-block: clamp(3rem, 2rem + 7vw, 7rem) clamp(3.5rem, 2rem + 6vw, 6.5rem);
   }
 
-  .glow {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    opacity: 0;
-    transition: opacity 0.8s var(--ease);
-    background: radial-gradient(
-      22rem 22rem at var(--mx, 50%) var(--my, 30%),
-      var(--accent-wash),
-      transparent 68%
-    );
-  }
-
-  .hero:hover .glow { opacity: 1; }
 
   .where {
     color: var(--ink-dim);
@@ -140,27 +124,4 @@ import { external } from '../lib/links';
     color: inherit;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .glow { display: none; }
-  }
 </style>
-
-<script>
-  const hero = document.querySelector<HTMLElement>('[data-glow]');
-  if (hero && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    let frame = 0;
-    hero.addEventListener(
-      'pointermove',
-      (e) => {
-        if (frame) return;
-        frame = requestAnimationFrame(() => {
-          frame = 0;
-          const r = hero.getBoundingClientRect();
-          hero.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
-          hero.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
-        });
-      },
-      { passive: true },
-    );
-  }
-</script>

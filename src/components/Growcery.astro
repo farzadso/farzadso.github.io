@@ -9,6 +9,7 @@ const facts = [
 ];
 
 const detail = [
+  'I designed the interface, drew the icons and the app mark, and set the type and colour.',
   'Offline-first. The copy on your phone is the source of truth, so you can add and tick off items with no signal and everything syncs when you are back.',
   'Per-list invites with viewer and editor roles. A link works once and expires after a day.',
   'Widgets, an Apple Watch app, and adding items by voice through Siri and Shortcuts.',
@@ -17,14 +18,11 @@ const detail = [
 import { external } from '../lib/links';
 ---
 
-<section class="section" id="growcery">
+<section class="section" id="growcery" data-glow style={`--glow-color:#ff4d4d`}>
   <div class="shell">
     <div class="section-head" data-reveal>
       <p class="mono">Live</p>
-      <div class="title">
-        <GrowceryMark size={44} />
-        <h2>Growcery</h2>
-      </div>
+      <h2 class="title"><GrowceryMark size={36} />Growcery</h2>
     </div>
 
     <div class="grid">
@@ -45,8 +43,8 @@ import { external } from '../lib/links';
 
         <p class="links">
           <a class="cta" href="https://apps.apple.com/app/id6791353082" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor">
-              <path d="M16.37 12.76c.02 2.5 2.19 3.33 2.21 3.34-.02.06-.35 1.2-1.15 2.37-.69 1.02-1.41 2.03-2.55 2.05-1.11.02-1.47-.66-2.74-.66-1.28 0-1.68.64-2.73.68-1.09.04-1.93-1.1-2.63-2.11-1.43-2.07-2.53-5.86-1.06-8.41.73-1.27 2.04-2.08 3.46-2.1 1.07-.02 2.09.73 2.75.73.66 0 1.89-.9 3.19-.77.54.02 2.06.22 3.04 1.65-.08.05-1.81 1.06-1.79 3.23M14.3 5.2c.58-.71.98-1.7.87-2.69-.84.04-1.86.56-2.46 1.27-.54.63-1.01 1.64-.88 2.6.94.08 1.89-.47 2.47-1.18" />
+            <svg class="apple" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">
+              <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" />
             </svg>
             Download on the App Store
           </a>
@@ -69,15 +67,16 @@ import { external } from '../lib/links';
 </section>
 
 <style>
-  /* The mark sits out of flow so the heading, not the SVG's bottom edge,
-     sets the baseline the section label aligns to. */
-  .title { position: relative; padding-left: 3.6rem; }
-
+  /* The mark is inline on the baseline, so it seats against the wordmark the
+     way a capital does and the heading keeps the baseline the label aligns to. */
   .title :global(.mark) {
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
+    display: inline-block;
+    vertical-align: baseline;
+    margin-right: 0.5rem;
+    /* The basket's ink stops 4.4 of 32 units short of the box, so the box
+       bottom sitting on the baseline leaves the mark floating. Drop it by
+       that measured gap to seat the ink itself on the baseline. */
+    transform: translateY(calc(var(--mark-size, 36px) * 0.1375));
   }
 
   .grid {
@@ -131,7 +130,7 @@ import { external } from '../lib/links';
   .cta {
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.6rem;
     text-decoration: none;
     font-size: var(--step--1);
     padding: 0.65rem 1.2rem;
@@ -139,6 +138,9 @@ import { external } from '../lib/links';
     border-radius: 999px;
     transition: border-color 0.3s var(--ease), background 0.3s var(--ease), color 0.3s var(--ease);
   }
+
+  /* The glyph sits slightly high on its own baseline. */
+  .apple { flex: none; margin-top: -2px; }
 
   .cta:hover, .cta:focus-visible {
     border-color: var(--accent);

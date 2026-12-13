@@ -12,7 +12,6 @@ const lines = text.split('\n');
           class="g"
           data-g
           style={`--i: ${li * 8 + ci}`}
-          data-italic={li === 1 ? 'true' : undefined}
         >{ch === ' ' ? ' ' : ch}</span>
       ))}
     </span>
@@ -50,7 +49,6 @@ const lines = text.split('\n');
       color 0.3s var(--ease);
   }
 
-  .g[data-italic] { font-style: italic; }
 
   /* Load: the type is struck heavy and settles into place. */
   .g {
