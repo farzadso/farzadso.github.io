@@ -306,7 +306,6 @@ em { font-style: normal; color: var(--ink); }
 
 [data-glow] {
   position: relative;
-  overflow: hidden;
 }
 
 [data-glow] > * { position: relative; z-index: 1; }
@@ -326,6 +325,10 @@ em { font-style: normal; color: var(--ink); }
   pointer-events: none;
   opacity: 0;
   border-radius: 50%;
+  /* The section used to clip this, which cut the bloom off square at its
+     own edge. With a divider drawn on that same line the cut read as the
+     divider changing the colour of the page. The disc crosses the edge
+     now and fades out on its own terms. */
   background: radial-gradient(
     closest-side,
     color-mix(in oklab, var(--glow-color, var(--accent)) 13%, transparent),
