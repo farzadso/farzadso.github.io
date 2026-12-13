@@ -121,7 +121,7 @@ p:last-child { margin-bottom: 0; }
 
 a { color: inherit; }
 
-em { font-style: italic; }
+em { font-style: normal; color: var(--ink); }
 
 ::selection { background: var(--accent); color: #fff; }
 
@@ -252,4 +252,42 @@ em { font-style: italic; }
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* --- Pointer bloom ----------------------------------------------- */
+
+[data-glow] {
+  position: relative;
+  overflow: hidden;
+}
+
+[data-glow] > * { position: relative; z-index: 1; }
+
+[data-glow]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+  background: radial-gradient(
+    13rem 13rem at var(--gx, 50%) var(--gy, 50%),
+    color-mix(in oklab, var(--glow-color, var(--accent)) 13%, transparent),
+    transparent 70%
+  );
+}
+
+[data-theme='light'] [data-glow]::after {
+  background: radial-gradient(
+    13rem 13rem at var(--gx, 50%) var(--gy, 50%),
+    color-mix(in oklab, var(--glow-color, var(--accent)) 9%, transparent),
+    transparent 70%
+  );
+}
+
+[data-glow][data-lit]::after { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-glow]::after { display: none; }
 }

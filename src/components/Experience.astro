@@ -4,7 +4,7 @@ import { emphasise } from '../lib/emphasis';
 import ToolIcon from './ToolIcon.astro';
 ---
 
-<section class="section" id="experience">
+<section class="section" id="experience" data-glow style={`--glow-color:#2bb3a3`}>
   <div class="shell">
     <div class="section-head" data-reveal>
       <p class="mono">History</p>
@@ -207,5 +207,7 @@ import ToolIcon from './ToolIcon.astro';
   }
 
   .stack li:hover { border-color: var(--rule-strong); color: var(--ink); }
-  .stack li:hover :global(.ti) { opacity: 1; }
+  /* Hovering a tool brings up its own brand colour. */
+  .stack li:hover :global(.ti) { opacity: 1; color: var(--brand-d); }
+  :global(html[data-theme='light']) .stack li:hover :global(.ti) { color: var(--brand-l); }
 </style>
