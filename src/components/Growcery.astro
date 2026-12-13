@@ -13,7 +13,7 @@ const detail = [
   'Offline-first. The copy on your phone is the source of truth, so you can add and tick off items with no signal and everything syncs when you are back.',
   'Per-list invites with viewer and editor roles. A link works once and expires after a day.',
   'Widgets, an Apple Watch app, and adding items by voice through Siri and Shortcuts.',
-  'Tests are not optional. A pre-commit hook does a build check and a pre-push hook runs the full suite on a simulator before anything leaves the machine.',
+  'A pre-commit hook runs a build check and a pre-push hook runs the full suite on a simulator, so nothing leaves the machine untested.',
 ];
 import { external } from '../lib/links';
 ---
@@ -29,12 +29,11 @@ import { external } from '../lib/links';
       <div class="prose" data-reveal style="--i: 1">
         <p class="lede">
           A shared grocery list for a household. One list, updating in real time,
-          that keeps working when the signal does not.
+          that still works with no signal.
         </p>
         <p>
           I built all of it. The SwiftUI app, the API behind it, and the marketing
-          site. It is on the App Store and runs on real devices belonging to people
-          I have never met, which is a different standard from a demo.
+          site. It is on the App Store.
         </p>
 
         <ul class="detail">

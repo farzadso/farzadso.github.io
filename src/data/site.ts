@@ -25,19 +25,19 @@ export const projects: Project[] = [
     year: '2026',
     stack: ['Python', 'Reverse engineering'],
     body: [
-      'Armoury Crate Gear for Mac ships the whole custom-animation backend for the ROG Azoth Extreme, then hides the upload panel on every Mac. The capability is there, the button is not.',
+      'Armoury Crate Gear for Mac ships the whole custom-animation backend for the ROG Azoth Extreme, but gives Mac users no upload panel for it.',
       'This talks to the app’s own local server directly, so the app’s code does the cropping, the conversion and the write to the keyboard. Standard library only, no dependencies.',
     ],
     links: [{ label: 'Source', href: 'https://github.com/farzadso/azoth-oled-macos' }],
   },
   {
     name: 'DualSense Battery',
-    tagline: 'Controller battery in the menu bar, and an honest README',
+    tagline: 'Controller battery level in the menu bar',
     year: '2026',
     stack: ['Swift', 'AppKit', 'GameController'],
     body: [
       'A menu-bar app that reports controller battery level, with per-controller selection, charging state and configurable polling. Native frameworks, no third-party dependencies.',
-      'The README says plainly which controller was tested on real hardware and which paths are covered by simulated tests, and ships checksums with every release. That part was deliberate.',
+      'The README sets out which controller was tested on real hardware and which paths are only covered by simulated tests. Every release ships checksums.',
     ],
     links: [
       { label: 'Source', href: 'https://github.com/farzadso/dualsense-battery' },
@@ -46,12 +46,12 @@ export const projects: Project[] = [
   },
   {
     name: 'DoseBar',
-    tagline: 'A menu-bar app that will not let you forget your medication',
+    tagline: 'Medication reminders in the menu bar',
     year: '2026',
     stack: ['Swift', 'macOS', 'UserNotifications'],
     body: [
       'Lives in the menu bar with no Dock icon, holds your daily medication schedule, and escalates: a gentle reminder at the scheduled time, a louder one an hour later, then every fifteen minutes until you mark the dose taken.',
-      'The interesting constraint was restraint. A reminder that is easy to dismiss does not work, and one that is impossible to dismiss gets quit on day two.',
+      'Free on the Mac App Store, for macOS 14 and later.',
     ],
     links: [{ label: 'Mac App Store', href: 'https://apps.apple.com/app/id6759811824?mt=12' }],
   },
@@ -61,8 +61,8 @@ export const projects: Project[] = [
     year: '2026',
     stack: ['watchOS', 'Sound Analysis', 'Core Haptics'],
     body: [
-      'Runs standalone on the watch. It scores short audio windows with Apple’s built-in sound classifier, waits for several separate snores before it believes you, then plays an escalating haptic. Audio never leaves the watch and is never written to disk.',
-      'Most of the work was platform archaeology. watchOS suspends apps on wrist down and mutes haptics while the microphone is live. An earlier version held the app open with a workout session, which made the watch treat the whole night as exercise.',
+      'Runs standalone on the watch. It scores short audio windows with Apple’s built-in sound classifier, waits for several separate snores before reacting, then plays an escalating haptic. Audio never leaves the watch and is never written to disk.',
+      'watchOS suspends apps on wrist down and mutes haptics while the microphone is live. An earlier version held the app open with a workout session, which made the watch treat the whole night as exercise.',
     ],
     links: [],
   },
