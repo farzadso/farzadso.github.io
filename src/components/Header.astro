@@ -148,6 +148,16 @@ const nav = [
   .head:not([data-home]) .full,
   .head[data-scrolled] .full { opacity: 1; transform: none; }
 
+  /* On a narrow screen there is no room for the name beside three nav
+     items, and it was running straight over them. The monogram holds the
+     slot the whole way down instead. */
+  @media (max-width: 34rem) {
+    .full { display: none; }
+
+    .head:not([data-home]) .mark,
+    .head[data-scrolled] .mark { opacity: 1; transform: none; }
+  }
+
   nav ul {
     display: flex;
     gap: clamp(0.9rem, 2.2vw, 2.1rem);
