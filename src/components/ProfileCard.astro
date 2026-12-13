@@ -12,7 +12,7 @@ const headline = 'Founding Lead Engineer at Supademo';
 const avatar = '/assets/profile/avatar.png';
 ---
 
-<span class={`card card-${kind}`} aria-hidden="true">
+<span class={`card card-${kind}`} data-card aria-hidden="true">
   {kind === 'linkedin' && <span class="cover" />}
 
   <span class="top">
@@ -43,8 +43,11 @@ const avatar = '/assets/profile/avatar.png';
 
 <style>
   .card {
-    position: absolute;
-    bottom: calc(100% + 0.85rem);
+    /* Placed by Floating UI, which flips it below the link when the header
+       would otherwise cover it. Fixed, so it is measured against the
+       viewport and escapes the hero's own clipping. */
+    position: fixed;
+    top: 0;
     left: 0;
     z-index: 30;
     width: 19rem;
@@ -62,11 +65,17 @@ const avatar = '/assets/profile/avatar.png';
     opacity: 0;
     visibility: hidden;
     transform: translate3d(0, 6px, 0) scale(0.97);
-    transform-origin: 2rem 100%;
     transition:
       opacity 0.18s var(--ease),
       transform 0.26s var(--ease-out-soft),
       visibility 0s linear 0.2s;
+  }
+
+  /* It grows out of the edge nearest the link, whichever side it landed on. */
+  .card[data-placement^='top'] { transform-origin: 2rem 100%; }
+  .card[data-placement^='bottom'] {
+    transform-origin: 2rem 0;
+    transform: translate3d(0, -6px, 0) scale(0.97);
   }
 
   /* --- LinkedIn: a cover band with the face sitting over it ----------- */
@@ -165,26 +174,101 @@ const avatar = '/assets/profile/avatar.png';
 
   .line.dim { color: var(--ink-faint); margin-top: 0.15rem; }
 
-  /* --- When it shows -------------------------------------------------
-     Only where there is a real pointer to hover with. The trigger class
-     sits on the parent, which belongs to whichever component used this
-     one, so the selector has to reach outside this file's scope. */
+  /* --- When it shows ------------------------------------------------- */
 
-  @media (hover: hover) and (pointer: fine) {
-    :global(.peek:hover) .card,
-    :global(.peek:focus-within) .card {
-      opacity: 1;
-      visibility: visible;
-      transform: none;
-      transition-delay: 0.12s, 0.12s, 0s;
-    }
+  .card[data-open] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s, 0s, 0s;
   }
 
+  /* Nothing to hover with, so it is never wired up and never drawn. */
   @media not all and (hover: hover), not all and (pointer: fine) {
     .card { display: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .card { transform: none; transition: opacity 0.12s linear, visibility 0s linear 0.12s; }
+    .card,
+    .card[data-placement^='bottom'] {
+      transform: none;
+      transition: opacity 0.12s linear, visibility 0s linear 0.12s;
+    }
   }
 </style>
+
+<script>
+  import { computePosition, offset, flip, shift, autoUpdate } from '@floating-ui/dom';
+
+  // Nothing to hover with on a touch screen, so the cards are never wired
+  // up there and never load their work.
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    for (const peek of document.querySelectorAll<HTMLElement>('[data-peek]')) {
+      const card = peek.querySelector<HTMLElement>('[data-card]');
+      const anchor = peek.querySelector<HTMLElement>('a');
+      if (!card || !anchor) continue;
+
+      // The load animation leaves a transform on the elements above this
+      // one, and a transformed ancestor becomes the containing block for
+      // anything fixed inside it. Left in place the card is measured
+      // against that ancestor and cropped by the hero's own clipping, so
+      // it is moved to the body before it is ever positioned.
+      document.body.appendChild(card);
+
+      // The header is sticky and its torn edge hangs below it, so the card
+      // has to clear both or it slides underneath. Keeping this out of the
+      // way is what makes the card flip below the link near the top.
+      const clearance = () => {
+        const head = document.querySelector<HTMLElement>('[data-head]');
+        const zag = parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue('--zag-h'),
+        );
+        return (head?.offsetHeight ?? 0) + (Number.isFinite(zag) ? zag : 0) + 10;
+      };
+
+      const place = () =>
+        computePosition(anchor, card, {
+          placement: 'top-start',
+          strategy: 'fixed',
+          middleware: [
+            offset(10),
+            flip({ padding: { top: clearance(), bottom: 12, left: 12, right: 12 } }),
+            shift({ padding: 12 }),
+          ],
+        }).then(({ x, y, placement }) => {
+          card.style.transform = '';
+          card.style.left = `${x}px`;
+          card.style.top = `${y}px`;
+          card.dataset.placement = placement;
+        });
+
+      let release: (() => void) | null = null;
+      let idle = 0;
+      let open = 0;
+
+      const show = () => {
+        window.clearTimeout(idle);
+        window.clearTimeout(open);
+        // Measure before it is shown, so it never paints at the old spot.
+        release ??= autoUpdate(anchor, card, place);
+        open = window.setTimeout(() => card.setAttribute('data-open', ''), 120);
+      };
+
+      const hide = () => {
+        window.clearTimeout(open);
+        card.removeAttribute('data-open');
+        // Hold the watcher briefly so the card does not jump while it fades.
+        idle = window.setTimeout(() => {
+          release?.();
+          release = null;
+        }, 400);
+      };
+
+      peek.addEventListener('pointerenter', show);
+      peek.addEventListener('pointerleave', hide);
+      anchor.addEventListener('focus', show);
+      anchor.addEventListener('blur', hide);
+      window.addEventListener('blur', hide);
+    }
+  }
+</script>
