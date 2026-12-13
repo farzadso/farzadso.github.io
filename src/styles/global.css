@@ -22,8 +22,9 @@
   /* The divider between sections. A pinked edge rather than a ruled one:
      the shape is a mask, so the colour still comes from --rule and the
      light theme needs no second copy of it. */
-  --zig-h: 7px;
-  --zig: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='7'%3E%3Cpath d='M0 3.5 2.25 1.5 6.75 5.5 11.25 1.5 15.75 5.5 18 3.5' fill='none' stroke='%23fff' stroke-width='1.1' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --zig-h: 12px;
+  --zig-w: 30px;
+  --zig: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='12'%3E%3Cpath d='M0 6 3.75 2 11.25 10 18.75 2 26.25 10 30 6' fill='none' stroke='%23fff' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E");
 
   --font-display: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
@@ -182,8 +183,8 @@ em { font-style: normal; color: var(--ink); }
   mask-image: var(--zig);
   -webkit-mask-repeat: repeat-x;
   mask-repeat: repeat-x;
-  -webkit-mask-size: 18px var(--zig-h);
-  mask-size: 18px var(--zig-h);
+  -webkit-mask-size: var(--zig-w) var(--zig-h);
+  mask-size: var(--zig-w) var(--zig-h);
 }
 
 /* A straight 1px line is the fallback where masks are not supported, so the
