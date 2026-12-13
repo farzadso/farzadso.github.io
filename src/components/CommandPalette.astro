@@ -1,0 +1,485 @@
+---
+import { getCollection } from 'astro:content';
+import { site, projects, experience, stack } from '../data/site';
+
+type Item = {
+  id: string;
+  label: string;
+  hint?: string;
+  group: string;
+  href?: string;
+  act?: string;
+  keys?: string;
+};
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+// The index is built from the same data the page renders, so it cannot drift
+// out of step with what is actually on the site.
+const items: Item[] = [
+  { id: 'go-top', label: 'Top', hint: 'Home', group: 'Go to', href: '/' },
+  { id: 'go-growcery', label: 'Growcery', hint: 'The main project', group: 'Go to', href: '/#growcery' },
+  { id: 'go-work', label: 'Smaller things', hint: 'Other projects', group: 'Go to', href: '/#work' },
+  { id: 'go-exp', label: 'History', hint: 'Where I have worked', group: 'Go to', href: '/#experience' },
+  { id: 'go-writing', label: 'Writing', hint: `${posts.length} archived posts`, group: 'Go to', href: '/writing' },
+
+  ...projects.map((p) => ({
+    id: `proj-${p.name}`,
+    label: p.name,
+    hint: p.tagline,
+    group: 'Projects',
+    href: p.links[0]?.href ?? '/#work',
+    keys: [p.tagline, ...p.stack].join(' '),
+  })),
+
+  ...experience.map((r) => ({
+    id: `role-${r.company ?? r.title}`,
+    label: r.company ?? r.title,
+    hint: `${r.title}, ${r.period}`,
+    group: 'Experience',
+    href: '/#experience',
+    keys: r.points.join(' ').replace(/\*\*/g, ''),
+  })),
+
+  ...posts.map((p) => ({
+    id: `post-${p.id}`,
+    label: p.data.title,
+    hint: `${p.data.pubDate.getFullYear()}`,
+    group: 'Writing',
+    href: `/writing/${p.id}`,
+    keys: p.data.description,
+  })),
+
+  { id: 'act-theme', label: 'Toggle light and dark', group: 'Actions', act: 'theme', keys: 'dark mode light appearance' },
+  { id: 'act-copy', label: 'Copy email address', hint: site.email, group: 'Actions', act: 'copy', keys: 'mail contact' },
+  { id: 'act-mail', label: 'Send me an email', group: 'Actions', href: `mailto:${site.email}`, keys: 'contact hire' },
+  { id: 'act-gh', label: 'GitHub', group: 'Actions', href: site.github, keys: 'code repositories source' },
+  { id: 'act-li', label: 'LinkedIn', group: 'Actions', href: site.linkedin, keys: 'cv resume hire' },
+  { id: 'act-rss', label: 'RSS feed', group: 'Actions', href: '/rss.xml', keys: 'subscribe feed' },
+  { id: 'act-src', label: 'Source of this site', group: 'Actions', href: 'https://github.com/farzadso/farzadso.github.io', keys: 'astro code' },
+
+  // The tools are not pages, but people do search for a technology by name,
+  // so each one resolves to the section that lists it.
+  ...stack.map((t) => ({
+    id: `tool-${t.label}`,
+    label: t.label,
+    hint: 'Tools I reach for',
+    group: 'Tools',
+    href: '/#experience',
+  })),
+];
+---
+
+<button class="opener mono" type="button" data-open-palette aria-label="Search, Command K">
+  <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" />
+  </svg>
+  <kbd>&#8984;K</kbd>
+</button>
+
+<dialog class="palette" aria-label="Command palette">
+  <div class="box">
+    <div class="field">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" />
+      </svg>
+      <input
+        type="text"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="palette-list"
+        aria-autocomplete="list"
+        placeholder="Search projects, writing, anything"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <kbd class="mono">esc</kbd>
+    </div>
+
+    <ul id="palette-list" role="listbox" aria-label="Results"></ul>
+    <p class="empty mono" hidden>No matches</p>
+
+    <footer class="mono">
+      <span><kbd>&#8593;</kbd><kbd>&#8595;</kbd> move</span>
+      <span><kbd>&#8629;</kbd> open</span>
+      <span><kbd>esc</kbd> close</span>
+    </footer>
+  </div>
+</dialog>
+
+<script is:inline type="application/json" id="palette-data" set:html={JSON.stringify(items)}></script>
+
+<style>
+  .opener {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: transparent;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--ink-faint);
+    padding: 0.3rem 0.6rem 0.3rem 0.55rem;
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--step--2);
+    transition: border-color 0.3s var(--ease), color 0.3s var(--ease);
+  }
+
+  .opener:hover, .opener:focus-visible { border-color: var(--rule-strong); color: var(--ink); }
+  .opener kbd { font: inherit; letter-spacing: 0.05em; }
+
+  .palette {
+    width: min(38rem, calc(100vw - 2rem));
+    max-height: min(26rem, calc(100vh - 8rem));
+    margin: 12vh auto auto;
+    padding: 0;
+    border: 1px solid var(--rule-strong);
+    border-radius: 14px;
+    background: var(--ground-raised, var(--ground));
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  .palette::backdrop {
+    background: color-mix(in oklab, #000 58%, transparent);
+    backdrop-filter: blur(3px);
+  }
+
+  .palette[open] { animation: pop 0.18s var(--ease-out-soft); }
+
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(-6px) scale(0.985); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .box { display: flex; flex-direction: column; max-height: inherit; }
+
+  .field {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink-faint);
+  }
+
+  .field input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--step-0);
+    outline: none;
+  }
+
+  .field input::placeholder { color: var(--ink-faint); }
+
+  kbd {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    border: 1px solid var(--rule);
+    border-radius: 5px;
+    padding: 0.1rem 0.35rem;
+    color: var(--ink-faint);
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0.4rem;
+    overflow-y: auto;
+    flex: 1;
+    scrollbar-width: thin;
+  }
+
+  :global(.palette .grp) {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    padding: 0.7rem 0.75rem 0.35rem;
+  }
+
+  :global(.palette .row) {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    cursor: pointer;
+    scroll-margin: 0.6rem;
+  }
+
+  :global(.palette .row[aria-selected='true']) { background: var(--ground-sunken); }
+  :global(.palette .row[aria-selected='true'] .name) { color: var(--accent); }
+
+  :global(.palette .name) { color: var(--ink); font-size: var(--step--1); }
+
+  :global(.palette .hint) {
+    color: var(--ink-faint);
+    font-size: var(--step--2);
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :global(.palette mark) { background: none; color: var(--accent); }
+
+  .empty { padding: 1.5rem 1rem; color: var(--ink-faint); text-align: center; }
+
+  footer {
+    display: flex;
+    gap: 1.1rem;
+    padding: 0.55rem 1rem;
+    border-top: 1px solid var(--rule);
+    color: var(--ink-faint);
+    font-size: var(--step--2);
+  }
+
+  footer span { display: inline-flex; align-items: center; gap: 0.35rem; }
+
+  @media (max-width: 34rem) {
+    footer { display: none; }
+    .opener kbd { display: none; }
+    .opener { padding: 0.35rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .palette[open] { animation: none; }
+  }
+</style>
+
+<script>
+  type Item = {
+    id: string; label: string; hint?: string; group: string;
+    href?: string; act?: string; keys?: string;
+  };
+
+  const data: Item[] = JSON.parse(document.getElementById('palette-data')!.textContent!);
+  const dialog = document.querySelector<HTMLDialogElement>('.palette')!;
+  const input = dialog.querySelector('input')!;
+  const list = dialog.querySelector('ul')!;
+  const empty = dialog.querySelector<HTMLElement>('.empty')!;
+
+  let shown: Item[] = [];
+  let cursor = 0;
+
+  /**
+   * Subsequence match with a score, so "dsb" finds DualSense Battery and
+   * "grow" beats a stray match in the middle of a sentence. Returns null when
+   * the query's letters do not appear in order.
+   */
+  function score(query: string, text: string): { score: number; hits: number[] } | null {
+    const q = query.toLowerCase();
+    const t = text.toLowerCase();
+
+    // A straight substring is the strongest possible signal, so take it first
+    // and score it well above any scattered match.
+    const direct = t.indexOf(q);
+    if (direct !== -1) {
+      const boundary = direct === 0 || /[\s\-/.,(]/.test(t[direct - 1]);
+      return {
+        score: 60 + q.length * 4 + (boundary ? 14 : 0) + Math.max(0, 14 - text.length / 6),
+        hits: Array.from({ length: q.length }, (_, k) => direct + k),
+      };
+    }
+
+    const hits: number[] = [];
+    let i = 0;
+    let total = 0;
+    let streak = 0;
+
+    for (let c = 0; c < q.length; c++) {
+      const found = t.indexOf(q[c], i);
+      if (found === -1) return null;
+
+      const boundary = found === 0 || /[\s\-/.,(]/.test(t[found - 1]);
+      streak = found === i && c > 0 ? streak + 1 : 0;
+
+      total += 1 + streak * 3 + (boundary ? 6 : 0) - Math.min(found - i, 6) * 0.4;
+      hits.push(found);
+      i = found + 1;
+    }
+
+    // Letters scattered the width of a sentence are a coincidence, not a
+    // match. Initialisms stay allowed; "cerbos" spread over a headline does not.
+    const span = hits[hits.length - 1] - hits[0] + 1;
+    if (q.length >= 3 && span > q.length * 6) return null;
+
+    // Shorter fields matching the same letters are the better hit.
+    return { score: total + Math.max(0, 14 - text.length / 6), hits };
+  }
+
+  function rank(query: string): Item[] {
+    if (!query.trim()) return data.filter((d) => d.group === 'Go to' || d.group === 'Actions');
+
+    const scored: { item: Item; s: number }[] = [];
+    for (const item of data) {
+      const onLabel = score(query, item.label);
+      const onHint = item.hint ? score(query, item.hint) : null;
+      const onKeys = item.keys ? score(query, item.keys) : null;
+
+      // A match in the title is worth far more than one buried in body text.
+      const best = Math.max(
+        onLabel ? onLabel.score * 3 : -Infinity,
+        onHint ? onHint.score : -Infinity,
+        onKeys ? onKeys.score * 0.8 : -Infinity,
+      );
+      if (best > -Infinity) scored.push({ item, s: best });
+    }
+
+    scored.sort((a, b) => b.s - a.s);
+
+    // Keep each group together and in one block, ordered by its best hit, so
+    // a heading never appears twice in one result list.
+    const order: string[] = [];
+    const buckets = new Map<string, Item[]>();
+    for (const { item } of scored.slice(0, 40)) {
+      if (!buckets.has(item.group)) { buckets.set(item.group, []); order.push(item.group); }
+      buckets.get(item.group)!.push(item);
+    }
+    return order.flatMap((g) => buckets.get(g)!);
+  }
+
+  const esc = (s: string) =>
+    s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+
+  function mark(text: string, query: string): string {
+    const m = query.trim() ? score(query, text) : null;
+    if (!m) return esc(text);
+    const set = new Set(m.hits);
+    return [...text].map((ch, i) => (set.has(i) ? `<mark>${esc(ch)}</mark>` : esc(ch))).join('');
+  }
+
+  function render(query: string) {
+    shown = rank(query);
+    cursor = 0;
+    list.innerHTML = '';
+    empty.hidden = shown.length > 0;
+
+    let group = '';
+    shown.forEach((item, index) => {
+      if (item.group !== group) {
+        group = item.group;
+        const head = document.createElement('li');
+        head.className = 'grp';
+        head.setAttribute('role', 'presentation');
+        head.textContent = group;
+        list.append(head);
+      }
+
+      const row = document.createElement('li');
+      row.className = 'row';
+      row.id = `pal-${index}`;
+      row.setAttribute('role', 'option');
+      row.setAttribute('aria-selected', String(index === 0));
+      row.innerHTML =
+        `<span class="name">${mark(item.label, query)}</span>` +
+        (item.hint ? `<span class="hint">${mark(item.hint, query)}</span>` : '');
+
+      row.addEventListener('mousemove', () => select(index));
+      row.addEventListener('click', () => run(item));
+      list.append(row);
+    });
+
+    select(0);
+  }
+
+  function rows() {
+    return [...list.querySelectorAll<HTMLElement>('.row')];
+  }
+
+  function select(index: number) {
+    const all = rows();
+    if (!all.length) return;
+    cursor = (index + all.length) % all.length;
+    all.forEach((r, i) => r.setAttribute('aria-selected', String(i === cursor)));
+    const active = all[cursor];
+    active.scrollIntoView({ block: 'nearest' });
+    input.setAttribute('aria-activedescendant', active.id);
+  }
+
+  function run(item: Item) {
+    close();
+
+    if (item.act === 'theme') {
+      document.querySelector<HTMLButtonElement>('[data-theme-toggle]')?.click();
+      return;
+    }
+
+    if (item.act === 'copy') {
+      const address = item.hint ?? '';
+      navigator.clipboard?.writeText(address).then(
+        () => flash('Email address copied'),
+        () => flash('Could not copy'),
+      );
+      return;
+    }
+
+    if (!item.href) return;
+    if (/^https?:/.test(item.href)) window.open(item.href, '_blank', 'noopener');
+    else window.location.href = item.href;
+  }
+
+  function flash(message: string) {
+    const note = document.createElement('div');
+    note.textContent = message;
+    note.setAttribute('role', 'status');
+    note.style.cssText =
+      'position:fixed;left:50%;bottom:2rem;transform:translateX(-50%);z-index:999;' +
+      'padding:.55rem .9rem;border-radius:999px;font-family:var(--font-mono);' +
+      'font-size:.78rem;border:1px solid var(--rule-strong);background:var(--ground);color:var(--ink)';
+    document.body.append(note);
+    setTimeout(() => note.remove(), 2200);
+  }
+
+  function open() {
+    if (dialog.open) return;
+    input.value = '';
+    render('');
+    dialog.showModal();
+    input.focus();
+  }
+
+  function close() {
+    if (dialog.open) dialog.close();
+  }
+
+  input.addEventListener('input', () => render(input.value));
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); select(cursor + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); select(cursor - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); select(0); }
+    else if (e.key === 'End') { e.preventDefault(); select(rows().length - 1); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (shown[cursor]) run(shown[cursor]); }
+  });
+
+  // Clicking the backdrop falls on the dialog itself, not on the inner box.
+  dialog.addEventListener('mousedown', (e) => {
+    if (e.target === dialog) close();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if ((e.metaKey || e.ctrlKey) && k === 'k') { e.preventDefault(); dialog.open ? close() : open(); }
+    else if (k === '/' && !dialog.open && !isTyping(e.target)) { e.preventDefault(); open(); }
+  });
+
+  function isTyping(target: EventTarget | null) {
+    const el = target as HTMLElement | null;
+    if (!el) return false;
+    return el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName);
+  }
+
+  for (const button of document.querySelectorAll('[data-open-palette]')) {
+    button.addEventListener('click', open);
+  }
+</script>
