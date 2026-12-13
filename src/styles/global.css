@@ -20,8 +20,13 @@
   --accent-wash:   rgba(255, 77, 46, 0.09);
 
   /* The divider between sections. A pinked edge rather than a ruled one:
-     the shape is a mask, so the colour still comes from --rule and the
-     light theme needs no second copy of it. */
+     the shape is a mask, so the light theme needs no second copy of it.
+
+     The teeth are a wash of the ink rather than a flat colour. Painted in
+     --rule they stayed one fixed tone while the ground behind them shifted
+     with the pointer bloom, which read as a third colour laid across the
+     page. Translucent, they take the tint of whatever they are drawn over. */
+  --zig-ink: color-mix(in oklab, var(--ink) 17%, transparent);
   --zig-h: 12px;
   --zig-w: 30px;
   --zig: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='12'%3E%3Cpath d='M0 6 3.75 2 11.25 10 18.75 2 26.25 10 30 6' fill='none' stroke='%23fff' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -188,7 +193,7 @@ em { font-style: normal; color: var(--ink); }
   left: 0;
   right: 0;
   height: var(--zig-h);
-  background: var(--rule);
+  background: var(--zig-ink);
   pointer-events: none;
   -webkit-mask-image: var(--zig);
   mask-image: var(--zig);
