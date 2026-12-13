@@ -51,8 +51,28 @@ const nav = [
     background: color-mix(in oklab, var(--ground) 80%, transparent);
   }
 
-  /* The edge hangs below the bar, so the header reads as a torn strip laid
-     over the page rather than a ruled box. It fades in with the scroll, the
+  /* The panel itself ends in teeth: this band carries the header's own
+     frosted background in the shape of the zigzag, so content scrolling
+     past goes under the teeth instead of being crossed by a line. */
+  .head::before {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: var(--zag-h);
+    pointer-events: none;
+    backdrop-filter: blur(14px) saturate(140%);
+    background: color-mix(in oklab, var(--ground) 80%, transparent);
+    -webkit-mask-image: var(--zag-fill);
+    mask-image: var(--zag-fill);
+    -webkit-mask-repeat: repeat-x;
+    mask-repeat: repeat-x;
+    -webkit-mask-size: var(--zag-w) var(--zag-h);
+    mask-size: var(--zag-w) var(--zag-h);
+  }
+
+  /* The edge drawn along that boundary. It fades in with the scroll, the
      same as the hairline it replaces. */
   .head::after {
     content: '';
@@ -78,7 +98,7 @@ const nav = [
   @supports not ((-webkit-mask-image: url('')) or (mask-image: url(''))) {
     .head { border-bottom: 1px solid transparent; transition: border-color 0.4s var(--ease); }
     .head[data-scrolled] { border-bottom-color: var(--rule); }
-    .head::after { display: none; }
+    .head::before, .head::after { display: none; }
   }
 
   .head-inner {

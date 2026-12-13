@@ -32,6 +32,10 @@
   --zag-h: 16px;
   --zag-w: 44px;
   --zag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='16'%3E%3Cpath d='M0 8 8 3 14 13 30 3 36 13 44 8' fill='none' stroke='%23fff' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* The same teeth as a solid shape, so the header's own panel can end in
+     them. Without this the band below the bar is a bare line drawn over
+     whatever is scrolling past, and it strikes through the text. */
+  --zag-fill: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='16'%3E%3Cpath d='M0 0 H44 V8 L36 13 30 3 14 13 8 3 0 8 Z' fill='%23fff'/%3E%3C/svg%3E");
 
   --font-display: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
