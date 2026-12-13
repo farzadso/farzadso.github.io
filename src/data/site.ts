@@ -53,7 +53,7 @@ export const projects: Project[] = [
       'Lives in the menu bar with no Dock icon, holds your daily medication schedule, and escalates: a gentle reminder at the scheduled time, a louder one an hour later, then every fifteen minutes until you mark the dose taken.',
       'The interesting constraint was restraint. A reminder that is easy to dismiss does not work, and one that is impossible to dismiss gets quit on day two.',
     ],
-    links: [],
+    links: [{ label: 'Mac App Store', href: 'https://apps.apple.com/app/id6759811824?mt=12' }],
   },
   {
     name: 'SnoreGuard',
@@ -83,14 +83,15 @@ export const experience: Role[] = [
     period: 'Oct 2023 to now',
     place: 'Toronto',
     points: [
-      '**Built the product from the ground up** as founding engineer, and led frontend, backend, DevOps and AI work end to end.',
-      'Led **SOC 2 Type II** from start to finish.',
-      'Migrated the **entire JavaScript codebase to TypeScript**, raising test coverage to up to **95%**.',
+      '**Built the product from the ground up** and still own it end to end. I lead all of the engineering: frontend, backend, infrastructure and AI.',
+      'Built **Agentic demos**, where a browser agent signs in to a customer\'s own app, clicks through the flow live and comes back with a finished demo, captioned, voiced and translated.',
       'Designed and shipped a **production AI agent** that answers customer questions and walks prospects through interactive demos over chat and voice, with retrieval across recorded demos, documents, videos and crawled sites.',
       'Built the **eval harness** behind it, with replayed golden conversations and daily drift monitoring.',
       'Built an **MCP server** so assistants like Claude can create and record demos directly.',
       'Built the **macOS app** in Swift and the **Windows app** on WinUI 3 and the Windows App SDK.',
+      'Run and maintain **the infrastructure the whole product sits on**, from deploys through to monitoring.',
       'Rebuilt the analytics module on self-hosted TigerDB, taking query times from **over 30 seconds to 7ms**.',
+      'Led **SOC 2 Type II** from start to finish.',
     ],
   },
   {
