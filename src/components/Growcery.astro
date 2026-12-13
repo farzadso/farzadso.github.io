@@ -1,0 +1,165 @@
+---
+const facts = [
+  ['Platform', 'iOS, Apple Watch, widgets'],
+  ['App', 'SwiftUI, Firebase, offline-first'],
+  ['API', 'Express, TypeScript, Firebase Auth'],
+  ['Site', 'Nuxt 3 on Cloudflare Pages'],
+];
+
+const detail = [
+  'Offline-first. The copy on your phone is the source of truth, so you can add and tick off items with no signal and everything syncs when you are back.',
+  'Per-list invites with viewer and editor roles. A link works once and expires after a day.',
+  'Widgets, an Apple Watch app, and adding items by voice through Siri and Shortcuts.',
+  'Tests are not optional. A pre-commit hook does a build check and a pre-push hook runs the full suite on a simulator before anything leaves the machine.',
+];
+---
+
+<section class="section" id="growcery">
+  <div class="shell">
+    <div class="section-head" data-reveal>
+      <p class="mono">01 / Shipped</p>
+      <h2>Growcery</h2>
+    </div>
+
+    <div class="grid">
+      <div class="prose" data-reveal style="--i: 1">
+        <p class="lede">
+          A shared grocery list for a household. One list, updating in real time,
+          that keeps working when the signal does not.
+        </p>
+        <p>
+          I built all of it. The SwiftUI app, the API behind it, and the marketing
+          site. It is on the App Store and runs on real devices belonging to people
+          I have never met, which is a different standard from a demo.
+        </p>
+
+        <ul class="detail">
+          {detail.map((line) => <li>{line}</li>)}
+        </ul>
+
+        <p class="links">
+          <a class="cta" href="https://apps.apple.com/app/id6791353082">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor">
+              <path d="M16.37 12.76c.02 2.5 2.19 3.33 2.21 3.34-.02.06-.35 1.2-1.15 2.37-.69 1.02-1.41 2.03-2.55 2.05-1.11.02-1.47-.66-2.74-.66-1.28 0-1.68.64-2.73.68-1.09.04-1.93-1.1-2.63-2.11-1.43-2.07-2.53-5.86-1.06-8.41.73-1.27 2.04-2.08 3.46-2.1 1.07-.02 2.09.73 2.75.73.66 0 1.89-.9 3.19-.77.54.02 2.06.22 3.04 1.65-.08.05-1.81 1.06-1.79 3.23M14.3 5.2c.58-.71.98-1.7.87-2.69-.84.04-1.86.56-2.46 1.27-.54.63-1.01 1.64-.88 2.6.94.08 1.89-.47 2.47-1.18" />
+            </svg>
+            Download on the App Store
+          </a>
+          <a class="mono link-quiet" href="https://growcery.app">growcery.app</a>
+        </p>
+      </div>
+
+      <aside data-reveal style="--i: 2">
+        <dl>
+          {facts.map(([k, v]) => (
+            <div class="row">
+              <dt class="mono">{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <p class="note mono">Repositories are private</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    gap: clamp(2.5rem, 1rem + 5vw, 4.5rem);
+  }
+
+  @media (min-width: 58rem) {
+    .grid { grid-template-columns: minmax(0, 1fr) 17rem; }
+  }
+
+  .prose .lede { margin-bottom: 1.5rem; max-width: 40ch; }
+  .prose > p { color: var(--ink-dim); }
+
+  .detail {
+    list-style: none;
+    margin: 2.25rem 0 2.5rem;
+    padding: 0;
+    display: grid;
+    gap: 1.05rem;
+    max-width: var(--measure);
+  }
+
+  .detail li {
+    position: relative;
+    padding-left: 1.5rem;
+    color: var(--ink-dim);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  /* A hairline tick rather than a bullet. */
+  .detail li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 0.7rem;
+    height: 1px;
+    background: var(--rule-strong);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin: 0;
+  }
+
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    text-decoration: none;
+    font-size: 0.8rem;
+    padding: 0.6rem 1.1rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    transition: border-color 0.3s var(--ease), background 0.3s var(--ease), color 0.3s var(--ease);
+  }
+
+  .cta:hover, .cta:focus-visible {
+    border-color: var(--accent);
+    background: var(--accent-wash);
+    color: var(--accent);
+  }
+
+  .links .link-quiet { font-size: 0.68rem; text-decoration: none; }
+
+  aside { border-top: 1px solid var(--rule); padding-top: 1.5rem; }
+
+  @media (min-width: 58rem) {
+    aside {
+      border-top: 0;
+      border-left: 1px solid var(--rule);
+      padding: 0 0 0 clamp(1.5rem, 2vw, 2.5rem);
+    }
+  }
+
+  dl { margin: 0; display: grid; gap: 1.15rem; }
+
+  .row { display: grid; gap: 0.3rem; }
+
+  dt { font-size: 0.6rem; letter-spacing: 0.15em; }
+
+  dd {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+
+  .note {
+    margin: 1.75rem 0 0;
+    font-size: 0.58rem;
+    color: var(--ink-faint);
+    padding-top: 1rem;
+    border-top: 1px solid var(--rule);
+  }
+</style>

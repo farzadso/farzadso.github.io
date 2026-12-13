@@ -1,39 +1,23 @@
-# My statically generated blog using Next.js, Markdown, and TypeScript
+# farzadso.github.io
 
-The blog posts are stored in `/_posts` as Markdown files with front matter support. Adding a new Markdown file in there will create a new blog post.
+Personal site. Astro, no UI framework, static output.
 
-To create the blog posts this project uses [`remark`](https://github.com/remarkjs/remark) and [`remark-html`](https://github.com/remarkjs/remark-html) to convert the Markdown files into an HTML string, and then send it down as a prop to the page. The metadata of every post is handled by [`gray-matter`](https://github.com/jonschlinkert/gray-matter) and also sent in props to the page.
+## Running it
 
-## Scripts
-
-Start development server
+Needs Node 25 (see `.nvmrc`).
 
 ```bash
-yarn dev
+nvm use
+pnpm install
+pnpm dev      # http://localhost:4321
+pnpm build    # static output in dist/
 ```
 
-Build project
+## Layout
 
-```bash
-yarn build
-```
+- `src/data/site.ts` — contact details and the smaller projects
+- `src/components/` — page sections, one file each
+- `src/content/blog/` — archived posts from 2017
+- `src/styles/global.css` — tokens, type scale, motion primitives
 
-Start production server
-
-```bash
-yarn start
-```
-
-Check types
-
-```bash
-yarn typecheck
-```
-
-## Notes
-
-This project uses [Tailwind CSS](https://tailwindcss.com). To control the generated stylesheet's filesize, this project uses Tailwind CSS' v2.0 [`purge` option](https://tailwindcss.com/docs/controlling-file-size/#removing-unused-css) to remove unused CSS.
-
-[Tailwind CSS v2.0 no longer supports Node.js 8 or 10](https://tailwindcss.com/docs/upgrading-to-v2#upgrade-to-node-js-12-13-or-higher). To build your CSS you'll need to ensure you are running Node.js 12.13.0 or higher in both your local and CI environments.
-
-In order to create the screenshots, use [https://carbon.now.sh/](https://carbon.now.sh/) with the `One Dark` theme.
+Post images live in `public/assets/blog/`.

@@ -1,0 +1,116 @@
+---
+import { site } from '../data/site';
+import NameLens from './NameLens.astro';
+---
+
+<section class="hero" data-glow>
+  <div class="glow" aria-hidden="true"></div>
+
+  <div class="shell">
+    <p class="mono rise" style="--i: 0">
+      <span class="dot" aria-hidden="true"></span>
+      {site.location}
+    </p>
+
+    <NameLens text={'Farzad\nSoltani'} />
+
+    <p class="lede rise" style="--i: 6">
+      Lead software engineer. I build products end to end, from <em>SwiftUI</em>{' '}
+      on the device down to the infrastructure underneath, and I ship them.
+    </p>
+
+    <p class="body rise" style="--i: 7">
+      Founding Lead Engineer at Supademo since October 2023, where I built the
+      product from the ground up and own the frontend and the backend. On my own
+      time I build and ship apps, which is what most of this page is about.
+    </p>
+
+    <p class="actions rise" style="--i: 8">
+      <a class="mono link" href={`mailto:${site.email}`}>{site.email}</a>
+      <a class="mono link" href={site.github}>GitHub</a>
+      <a class="mono link" href={site.linkedin}>LinkedIn</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-block: clamp(3rem, 2rem + 7vw, 7rem) clamp(3.5rem, 2rem + 6vw, 6.5rem);
+  }
+
+  /* A soft ember that trails the pointer across the hero. */
+  .glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 0.8s var(--ease);
+    background: radial-gradient(
+      22rem 22rem at var(--mx, 50%) var(--my, 30%),
+      var(--accent-wash),
+      transparent 68%
+    );
+  }
+
+  .hero:hover .glow { opacity: 1; }
+
+  .lede { max-width: 30ch; }
+
+  .body {
+    margin-top: 1.75rem;
+    max-width: 52ch;
+    color: var(--ink-dim);
+  }
+
+  .dot {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-right: 0.6rem;
+    vertical-align: 0.1em;
+    animation: pulse 3.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+  }
+
+  .actions a { text-decoration: none; color: var(--ink-dim); font-size: 0.7rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot { animation: none; }
+    .glow { display: none; }
+  }
+</style>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-glow]');
+  if (hero && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let frame = 0;
+    hero.addEventListener(
+      'pointermove',
+      (e) => {
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          const r = hero.getBoundingClientRect();
+          hero.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
+          hero.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
+        });
+      },
+      { passive: true },
+    );
+  }
+</script>

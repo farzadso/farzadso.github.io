@@ -1,0 +1,44 @@
+---
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer>
+  <div class="shell inner">
+    <p class="mono">&copy; {year} {site.name} &nbsp;·&nbsp; Toronto</p>
+    <ul>
+      <li><a class="mono link-quiet" href={`mailto:${site.email}`}>Email</a></li>
+      <li><a class="mono link-quiet" href={site.github} rel="me">GitHub</a></li>
+      <li><a class="mono link-quiet" href={site.linkedin} rel="me">LinkedIn</a></li>
+      <li><a class="mono link-quiet" href="https://github.com/farzadso/farzadso.github.io">Source</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  footer {
+    border-top: 1px solid var(--rule);
+    padding-block: 2.5rem 3.5rem;
+    margin-top: 2rem;
+  }
+
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  p { margin: 0; font-size: 0.66rem; }
+
+  ul {
+    display: flex;
+    gap: 1.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  a { font-size: 0.66rem; text-decoration: none; }
+</style>

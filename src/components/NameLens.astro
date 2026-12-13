@@ -1,0 +1,155 @@
+---
+interface Props { text: string; }
+const { text } = Astro.props;
+const lines = text.split('\n');
+---
+
+<h1 class="lens" aria-label={text.replace('\n', ' ')} data-lens>
+  {lines.map((line, li) => (
+    <span class="line" aria-hidden="true">
+      {[...line].map((ch, ci) => (
+        <span
+          class="g"
+          data-g
+          style={`--i: ${li * 8 + ci}`}
+          data-italic={li === 1 ? 'true' : undefined}
+        >{ch === ' ' ? ' ' : ch}</span>
+      ))}
+    </span>
+  ))}
+</h1>
+
+<style>
+  /* Registered so the lens value can interpolate instead of snapping. */
+  @property --t {
+    syntax: '<number>';
+    initial-value: 0;
+    inherits: false;
+  }
+
+  .lens {
+    font-size: var(--step-4);
+    letter-spacing: -0.04em;
+    margin: 1.4rem 0 clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    cursor: default;
+  }
+
+  .line { display: block; white-space: nowrap; }
+
+  .g {
+    display: inline-block;
+    --t: 0;
+    font-variation-settings:
+      'opsz' calc(14 + var(--t) * 44),
+      'wght' calc(290 + var(--t) * 420);
+    transform: translate3d(0, calc(var(--t) * -0.045em), 0);
+    color: color-mix(in oklab, var(--ink) calc(100% - var(--t) * 45%), var(--accent));
+    transition:
+      --t 0.26s var(--ease-out-soft),
+      transform 0.26s var(--ease-out-soft),
+      color 0.3s var(--ease);
+    will-change: font-variation-settings, transform;
+  }
+
+  .g[data-italic] { font-style: italic; }
+
+  /* Load: the type is struck heavy and settles into place. */
+  .g {
+    animation: set-type 1.05s var(--ease-out-soft) backwards;
+    animation-delay: calc(var(--i) * 42ms + 150ms);
+  }
+
+  @keyframes set-type {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 0.38em, 0);
+      filter: blur(11px);
+    }
+    60% { opacity: 1; }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      filter: blur(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .g {
+      animation: none;
+      transition: none;
+      --t: 0;
+    }
+  }
+</style>
+
+<script>
+  const MAX = 1;
+  const RADIUS = 190; // px of influence either side of a glyph's centre
+
+  for (const lens of document.querySelectorAll<HTMLElement>('[data-lens]')) {
+    const glyphs = Array.from(lens.querySelectorAll<HTMLElement>('[data-g]'));
+    if (!glyphs.length) continue;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+
+    let centres: { x: number; y: number }[] = [];
+    const measure = () => {
+      centres = glyphs.map((g) => {
+        const r = g.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      });
+    };
+
+    const apply = (px: number, py: number) => {
+      for (let i = 0; i < glyphs.length; i++) {
+        const c = centres[i];
+        if (!c) continue;
+        const dx = px - c.x;
+        const dy = (py - c.y) * 1.5; // vertical falloff is tighter, so lines stay distinct
+        const d = Math.hypot(dx, dy);
+        // Smooth cosine falloff rather than a linear ramp.
+        const t = d > RADIUS ? 0 : MAX * (0.5 + 0.5 * Math.cos((d / RADIUS) * Math.PI));
+        glyphs[i]!.style.setProperty('--t', t.toFixed(3));
+      }
+    };
+
+    const clear = () => glyphs.forEach((g) => g.style.setProperty('--t', '0'));
+
+    let frame = 0;
+    let pending: [number, number] | null = null;
+    const onMove = (e: PointerEvent) => {
+      pending = [e.clientX, e.clientY];
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (pending) apply(pending[0], pending[1]);
+      });
+    };
+
+    measure();
+    window.addEventListener('resize', measure, { passive: true });
+    window.addEventListener('scroll', measure, { passive: true });
+
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+    if (fine.matches) {
+      window.addEventListener('pointermove', onMove, { passive: true });
+      document.addEventListener('pointerleave', clear);
+    } else {
+      // No pointer: sweep a wave across the name so it still breathes.
+      const start = performance.now();
+      const tick = (now: number) => {
+        const elapsed = (now - start) / 1000;
+        const period = 5.2;
+        const phase = (elapsed % period) / period;
+        for (let i = 0; i < glyphs.length; i++) {
+          const pos = i / Math.max(glyphs.length - 1, 1);
+          const d = Math.abs(pos - phase * 1.25 + 0.12);
+          const t = d > 0.26 ? 0 : 0.85 * (0.5 + 0.5 * Math.cos((d / 0.26) * Math.PI));
+          glyphs[i]!.style.setProperty('--t', t.toFixed(3));
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+</script>
