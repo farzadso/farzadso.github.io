@@ -64,12 +64,19 @@ const nav = [
     pointer-events: none;
     backdrop-filter: blur(14px) saturate(140%);
     background: color-mix(in oklab, var(--ground) 80%, transparent);
-    -webkit-mask-image: var(--zag-fill);
-    mask-image: var(--zag-fill);
-    -webkit-mask-repeat: repeat-x;
-    mask-repeat: repeat-x;
-    -webkit-mask-size: var(--zag-w) var(--zag-h);
-    mask-size: var(--zag-w) var(--zag-h);
+    /* Two masks, intersected: the teeth, and a fade down the band. Without
+       the fade the frosted panel stopped dead along the teeth, and because
+       the panel is a different tone from the page under it, that edge read
+       as a colour cut rather than a torn edge. Feathered, the panel
+       dissolves into the page and only the drawn line remains. */
+    -webkit-mask-image: var(--zag-fill), linear-gradient(to bottom, #000 18%, transparent 92%);
+    mask-image: var(--zag-fill), linear-gradient(to bottom, #000 18%, transparent 92%);
+    -webkit-mask-repeat: repeat-x, no-repeat;
+    mask-repeat: repeat-x, no-repeat;
+    -webkit-mask-size: var(--zag-w) var(--zag-h), 100% 100%;
+    mask-size: var(--zag-w) var(--zag-h), 100% 100%;
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
   }
 
   /* The edge drawn along that boundary. It fades in with the scroll, the
