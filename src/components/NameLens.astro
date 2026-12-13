@@ -54,7 +54,15 @@ const lines = text.split('\n');
     margin: 1.4rem 0 clamp(1.5rem, 1rem + 2vw, 2.5rem);
     /* Replaced by the reticle once the script runs; this is the fallback. */
     cursor: pointer;
+    /* The heading is a click target, and a click that drags a hair selects
+       glyphs. Each one is a rotated, displaced inline-block, so the accent
+       selection highlight landed as blocks scattered across the name. */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
+
+  .lens::selection, .lens .g::selection { background: transparent; }
 
   /* --- Reticle ------------------------------------------------------ */
 
