@@ -12,7 +12,7 @@
   --ground-sunken: #070606;
   --ink:           #ece6dd;
   --ink-dim:       #a69d92;
-  --ink-faint:     #6b635b;
+  --ink-faint:     #948b80;
   --rule:          #241f1c;
   --rule-strong:   #3a332e;
   --accent:        #ff4d2e;
@@ -24,12 +24,13 @@
   --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', monospace;
 
   /* Fluid type. Deliberately wide range: the display sizes carry the page. */
-  --step--1: clamp(0.78rem, 0.76rem + 0.1vw, 0.84rem);
-  --step-0:  clamp(0.98rem, 0.95rem + 0.16vw, 1.08rem);
-  --step-1:  clamp(1.2rem, 1.12rem + 0.4vw, 1.45rem);
-  --step-2:  clamp(1.55rem, 1.38rem + 0.85vw, 2.1rem);
-  --step-3:  clamp(2.1rem, 1.7rem + 2vw, 3.3rem);
-  --step-4:  clamp(2.9rem, 2rem + 4.4vw, 6rem);
+  --step--2: clamp(0.8rem, 0.78rem + 0.1vw, 0.86rem);
+  --step--1: clamp(0.88rem, 0.85rem + 0.14vw, 0.96rem);
+  --step-0:  clamp(1.06rem, 1.02rem + 0.2vw, 1.19rem);
+  --step-1:  clamp(1.35rem, 1.24rem + 0.5vw, 1.65rem);
+  --step-2:  clamp(1.7rem, 1.46rem + 1.1vw, 2.4rem);
+  --step-3:  clamp(2.2rem, 1.75rem + 2.2vw, 3.5rem);
+  --step-4:  clamp(3rem, 2rem + 4.6vw, 6.2rem);
 
   --measure: 63ch;
   --gutter: clamp(1.25rem, 1rem + 3vw, 3.5rem);
@@ -46,12 +47,12 @@
   --ground-sunken: #f1ece4;
   --ink:           #1a1714;
   --ink-dim:       #5e564e;
-  --ink-faint:     #938a80;
+  --ink-faint:     #756b61;
   --rule:          #e2dad0;
   --rule-strong:   #c9bfb3;
-  --accent:        #d93c18;
-  --accent-dim:    #a92d0f;
-  --accent-wash:   rgba(217, 60, 24, 0.07);
+  --accent:        #bb3210;
+  --accent-dim:    #8f250b;
+  --accent-wash:   rgba(187, 50, 16, 0.08);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -127,8 +128,8 @@ em { font-style: italic; }
 /* The technical register: labels, years, counters, metadata. */
 .mono {
   font-family: var(--font-mono);
-  font-size: var(--step--1);
-  font-weight: 420;
+  font-size: var(--step--2);
+  font-weight: 450;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;

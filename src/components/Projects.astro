@@ -6,7 +6,7 @@ import { projects } from '../data/site';
   <div class="shell">
     <div class="section-head" data-reveal>
       <p class="mono">02 / Also built</p>
-      <h2>Smaller things, finished</h2>
+      <h2>Smaller things</h2>
     </div>
 
     <ol>
@@ -73,7 +73,7 @@ import { projects } from '../data/site';
     transition: color 0.35s var(--ease);
   }
 
-  .year { font-size: 0.6rem; }
+  .year { font-size: var(--step--2); }
 
   .tagline {
     font-family: var(--font-display);
@@ -87,7 +87,7 @@ import { projects } from '../data/site';
 
   .col p:not(.tagline):not(.meta) {
     color: var(--ink-dim);
-    font-size: 0.95rem;
+    font-size: var(--step--1);
     line-height: 1.62;
   }
 
@@ -99,8 +99,8 @@ import { projects } from '../data/site';
     margin: 1.4rem 0 0;
   }
 
-  .stack { font-size: 0.6rem; letter-spacing: 0.12em; }
-  .meta a { font-size: 0.64rem; text-decoration: none; }
+  .stack { font-size: var(--step--2); letter-spacing: 0.1em; }
+  .meta a { font-size: var(--step--2); text-decoration: none; }
 
   /* Hovering one row quiets the others. */
   @media (hover: hover) and (min-width: 52rem) {

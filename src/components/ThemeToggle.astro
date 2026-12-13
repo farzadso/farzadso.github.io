@@ -1,0 +1,148 @@
+---
+// Matches the toggle on growcery.app: the incoming theme is revealed by a
+// circle growing from the click point, via the View Transitions API.
+---
+
+<button type="button" data-theme-toggle aria-label="Switch to light theme">
+  <svg class="icon" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+    <mask id="moon-mask">
+      <rect x="0" y="0" width="24" height="24" fill="#fff" />
+      <circle class="carve" cx="24" cy="10" r="6" fill="#000" />
+    </mask>
+
+    <circle
+      class="orb"
+      cx="12"
+      cy="12"
+      r="5"
+      fill="currentColor"
+      mask="url(#moon-mask)"
+    />
+
+    <g class="rays" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+      <line x1="12" y1="1.6" x2="12" y2="3.6" />
+      <line x1="12" y1="20.4" x2="12" y2="22.4" />
+      <line x1="1.6" y1="12" x2="3.6" y2="12" />
+      <line x1="20.4" y1="12" x2="22.4" y2="12" />
+      <line x1="4.4" y1="4.4" x2="5.8" y2="5.8" />
+      <line x1="18.2" y1="18.2" x2="19.6" y2="19.6" />
+      <line x1="19.6" y1="4.4" x2="18.2" y2="5.8" />
+      <line x1="5.8" y1="18.2" x2="4.4" y2="19.6" />
+    </g>
+  </svg>
+</button>
+
+<style>
+  button {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--rule);
+    color: var(--ink-dim);
+    width: 2.35rem;
+    height: 2.35rem;
+    flex: none;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    border-radius: 999px;
+    transition: color 0.3s var(--ease), border-color 0.3s var(--ease);
+  }
+
+  button:hover { color: var(--accent); border-color: var(--rule-strong); }
+
+  .icon { overflow: visible; }
+
+  /* Spring-ish easing so the sun and moon trade places with some life. */
+  .orb, .rays, .carve {
+    transition:
+      transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+      opacity 0.32s var(--ease);
+    transform-origin: 12px 12px;
+  }
+
+  .carve { transform-origin: 24px 10px; }
+
+  /* Dark theme: show a moon, so the button offers light. */
+  .rays { opacity: 0; transform: scale(0.4) rotate(-55deg); }
+  .orb { transform: scale(1.22); }
+  .carve { transform: translate(-9px, -1px); }
+
+  /* Light theme: show a sun. */
+  :global(html[data-theme='light']) .rays { opacity: 1; transform: none; }
+  :global(html[data-theme='light']) .orb { transform: scale(0.92); }
+  :global(html[data-theme='light']) .carve { transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orb, .rays, .carve { transition: none; }
+  }
+</style>
+
+<script>
+  type VTDocument = Document & {
+    startViewTransition?: (cb: () => void | Promise<void>) => { ready: Promise<void> };
+  };
+
+  const label = (next: string) => `Switch to ${next === 'light' ? 'dark' : 'light'} theme`;
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
+    button.setAttribute('aria-label', label(document.documentElement.dataset.theme ?? 'dark'));
+
+    button.addEventListener('click', (event) => {
+      const root = document.documentElement;
+      const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+
+      const commit = () => {
+        root.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch {}
+        button.setAttribute('aria-label', label(next));
+      };
+
+      const doc = document as VTDocument;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (!doc.startViewTransition || reduce) {
+        commit();
+        return;
+      }
+
+      const x = event.clientX;
+      const y = event.clientY;
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y),
+      );
+
+      const transition = doc.startViewTransition(commit);
+
+      transition.ready.then(() => {
+        // Always grow the incoming theme over the old one, in both directions,
+        // so the motion is symmetric and nothing flashes at the end.
+        root.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 540,
+            easing: 'ease-in-out',
+            fill: 'forwards',
+            pseudoElement: '::view-transition-new(root)',
+          },
+        );
+      });
+    });
+  }
+</script>
+
+<style is:global>
+  /* The default cross-fade would fight the circular wipe. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(root) { z-index: 0; }
+  ::view-transition-new(root) { z-index: 1; }
+</style>

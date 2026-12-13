@@ -1,0 +1,139 @@
+---
+import { experience, stack } from '../data/site';
+---
+
+<section class="section" id="experience">
+  <div class="shell">
+    <div class="section-head" data-reveal>
+      <p class="mono">03 / History</p>
+      <h2>Where I have worked</h2>
+    </div>
+
+    <ol class="roles">
+      {experience.map((role, index) => (
+        <li data-reveal style={`--i: ${index + 1}`}>
+          <article>
+            <div class="when">
+              <p class="mono period">{role.period}</p>
+              {role.place && <p class="mono place">{role.place}</p>}
+            </div>
+
+            <div class="what">
+              <h3>
+                {role.title}
+                {role.company && <span class="at"> at {role.company}</span>}
+              </h3>
+
+              <ul class="ticks">
+                {role.points.map((point) => <li>{point}</li>)}
+              </ul>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ol>
+
+    <div class="tools" data-reveal style="--i: 2">
+      <p class="mono label">Tools I reach for</p>
+      <ul class="stack">
+        {stack.map((item) => <li class="mono">{item}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .roles { list-style: none; margin: 0; padding: 0; }
+
+  li { border-top: 1px solid var(--rule); }
+  li:first-child { border-top: 0; }
+
+  article {
+    display: grid;
+    gap: 0.9rem;
+    padding-block: clamp(1.75rem, 1rem + 2.5vw, 2.75rem);
+  }
+
+  @media (min-width: 54rem) {
+    article { grid-template-columns: 13rem minmax(0, 1fr); gap: 0 2.5rem; }
+  }
+
+  .when { display: grid; gap: 0.25rem; align-content: start; }
+
+  .period {
+    font-size: var(--step--2);
+    color: var(--ink-dim);
+    margin: 0;
+  }
+
+  .place { font-size: var(--step--2); margin: 0; }
+
+  h3 {
+    font-size: var(--step-1);
+    font-variation-settings: 'opsz' 20;
+    letter-spacing: -0.015em;
+    margin: 0 0 1.1rem;
+  }
+
+  .at { color: var(--ink-dim); font-style: italic; }
+
+  .ticks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.8rem;
+    max-width: var(--measure);
+  }
+
+  .ticks li {
+    border: 0;
+    position: relative;
+    padding-left: 1.5rem;
+    color: var(--ink-dim);
+    font-size: var(--step--1);
+    line-height: 1.62;
+  }
+
+  .ticks li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 0.7rem;
+    height: 1px;
+    background: var(--rule-strong);
+    transition: background 0.3s var(--ease), width 0.35s var(--ease-out-soft);
+  }
+
+  .ticks li:hover::before { background: var(--accent); width: 1rem; }
+
+  .tools {
+    margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+    padding-top: 2rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .label { margin: 0 0 1.1rem; }
+
+  .stack {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .stack li {
+    font-size: var(--step--2);
+    letter-spacing: 0.07em;
+    color: var(--ink-dim);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 0.35rem 0.7rem;
+    transition: border-color 0.3s var(--ease), color 0.3s var(--ease);
+  }
+
+  .stack li:hover { border-color: var(--rule-strong); color: var(--ink); }
+</style>
