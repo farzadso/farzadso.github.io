@@ -36,7 +36,7 @@ import { external } from '../lib/links';
 
     <ul class="actions rise" style="--i: 18">
       {links.map((link) => (
-        <li class={'card' in link ? 'peek' : undefined}>
+        <li class={'card' in link ? 'peek' : undefined} data-peek={'card' in link ? '' : undefined}>
           {'card' in link && <ProfileCard kind={link.card} />}
           <a href={link.href} aria-label={link.label} {...external(link.href)}>
             <span class="ico" aria-hidden="true">
@@ -86,9 +86,6 @@ import { external } from '../lib/links';
     max-width: 54ch;
     color: var(--ink-dim);
   }
-
-  /* The anchor the card measures itself against. */
-  .peek { position: relative; }
 
   .actions {
     list-style: none;
