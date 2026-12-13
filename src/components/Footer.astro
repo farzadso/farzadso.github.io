@@ -1,6 +1,7 @@
 ---
 import { site } from '../data/site';
 const year = new Date().getFullYear();
+import { external } from '../lib/links';
 ---
 
 <footer>
@@ -8,9 +9,9 @@ const year = new Date().getFullYear();
     <p class="mono">&copy; {year} {site.name} &nbsp;·&nbsp; Toronto</p>
     <ul>
       <li><a class="mono link-quiet" href={`mailto:${site.email}`}>Email</a></li>
-      <li><a class="mono link-quiet" href={site.github} rel="me">GitHub</a></li>
-      <li><a class="mono link-quiet" href={site.linkedin} rel="me">LinkedIn</a></li>
-      <li><a class="mono link-quiet" href="https://github.com/farzadso/farzadso.github.io">Source</a></li>
+      <li><a class="mono link-quiet" href={site.github} {...external(site.github, "me")}>GitHub</a></li>
+      <li><a class="mono link-quiet" href={site.linkedin} {...external(site.linkedin, "me")}>LinkedIn</a></li>
+      <li><a class="mono link-quiet" href="https://github.com/farzadso/farzadso.github.io" target="_blank" rel="noopener noreferrer">Source</a></li>
     </ul>
   </div>
 </footer>

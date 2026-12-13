@@ -8,6 +8,7 @@ const links = [
   { label: 'GitHub', href: site.github, text: 'farzadso', icon: 'github' },
   { label: 'LinkedIn', href: site.linkedin, text: 'farzad-soltani', icon: 'linkedin' },
 ];
+import { external } from '../lib/links';
 ---
 
 <section class="hero" data-glow>
@@ -36,7 +37,7 @@ const links = [
     <ul class="actions rise" style="--i: 18">
       {links.map((link) => (
         <li>
-          <a href={link.href} aria-label={link.label}>
+          <a href={link.href} aria-label={link.label} {...external(link.href)}>
             <span class="ico" aria-hidden="true">
               {link.icon === 'mail' && (
                 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">

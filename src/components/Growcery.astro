@@ -5,7 +5,7 @@ const facts = [
   ['Platform', 'iOS, Apple Watch, widgets'],
   ['App', 'SwiftUI, Firebase, offline-first'],
   ['API', 'Express, TypeScript, Firebase Auth'],
-  ['Site', 'Nuxt 3 on Cloudflare Pages'],
+  ['Site', 'Nuxt 3'],
 ];
 
 const detail = [
@@ -14,6 +14,7 @@ const detail = [
   'Widgets, an Apple Watch app, and adding items by voice through Siri and Shortcuts.',
   'Tests are not optional. A pre-commit hook does a build check and a pre-push hook runs the full suite on a simulator before anything leaves the machine.',
 ];
+import { external } from '../lib/links';
 ---
 
 <section class="section" id="growcery">
@@ -43,13 +44,13 @@ const detail = [
         </ul>
 
         <p class="links">
-          <a class="cta" href="https://apps.apple.com/app/id6791353082">
+          <a class="cta" href="https://apps.apple.com/app/id6791353082" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor">
               <path d="M16.37 12.76c.02 2.5 2.19 3.33 2.21 3.34-.02.06-.35 1.2-1.15 2.37-.69 1.02-1.41 2.03-2.55 2.05-1.11.02-1.47-.66-2.74-.66-1.28 0-1.68.64-2.73.68-1.09.04-1.93-1.1-2.63-2.11-1.43-2.07-2.53-5.86-1.06-8.41.73-1.27 2.04-2.08 3.46-2.1 1.07-.02 2.09.73 2.75.73.66 0 1.89-.9 3.19-.77.54.02 2.06.22 3.04 1.65-.08.05-1.81 1.06-1.79 3.23M14.3 5.2c.58-.71.98-1.7.87-2.69-.84.04-1.86.56-2.46 1.27-.54.63-1.01 1.64-.88 2.6.94.08 1.89-.47 2.47-1.18" />
             </svg>
             Download on the App Store
           </a>
-          <a class="mono link-quiet" href="https://growcery.app">growcery.app</a>
+          <a class="mono link-quiet" href="https://growcery.app" target="_blank" rel="noopener noreferrer">growcery.app</a>
         </p>
       </div>
 
@@ -62,7 +63,6 @@ const detail = [
             </div>
           ))}
         </dl>
-        <p class="note mono">Repositories are private</p>
       </aside>
     </div>
   </div>
@@ -171,11 +171,4 @@ const detail = [
     line-height: 1.45;
   }
 
-  .note {
-    margin: 1.75rem 0 0;
-    font-size: var(--step--2);
-    color: var(--ink-faint);
-    padding-top: 1rem;
-    border-top: 1px solid var(--rule);
-  }
 </style>
