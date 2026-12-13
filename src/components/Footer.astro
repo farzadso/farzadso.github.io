@@ -36,8 +36,8 @@ import { external } from '../lib/links';
     mask-image: var(--zig);
     -webkit-mask-repeat: repeat-x;
     mask-repeat: repeat-x;
-    -webkit-mask-size: 18px var(--zig-h);
-    mask-size: 18px var(--zig-h);
+    -webkit-mask-size: var(--zig-w) var(--zig-h);
+    mask-size: var(--zig-w) var(--zig-h);
   }
 
   @supports not ((-webkit-mask-image: url('')) or (mask-image: url(''))) {
