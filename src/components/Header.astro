@@ -52,8 +52,14 @@ const nav = [
   }
 
   /* The panel itself ends in teeth: this band carries the header's own
-     frosted background in the shape of the zigzag, so content scrolling
-     past goes under the teeth instead of being crossed by a line. */
+     background in the shape of the zigzag, so content scrolling past goes
+     under the teeth instead of being crossed by a line.
+
+     No blur here, unlike the bar above it. Frosted, the teeth smeared
+     whatever was passing beneath them and the band read as a strip of
+     glass laid over the page rather than as the edge of the panel. The
+     same tint without the blur keeps the teeth crisp, matches the bar
+     wherever the page behind is flat, and still lets the bloom through. */
   .head::before {
     content: '';
     position: absolute;
@@ -62,21 +68,13 @@ const nav = [
     right: 0;
     height: var(--zag-h);
     pointer-events: none;
-    backdrop-filter: blur(14px) saturate(140%);
     background: color-mix(in oklab, var(--ground) 80%, transparent);
-    /* Two masks, intersected: the teeth, and a fade down the band. Without
-       the fade the frosted panel stopped dead along the teeth, and because
-       the panel is a different tone from the page under it, that edge read
-       as a colour cut rather than a torn edge. Feathered, the panel
-       dissolves into the page and only the drawn line remains. */
-    -webkit-mask-image: var(--zag-fill), linear-gradient(to bottom, #000 18%, transparent 92%);
-    mask-image: var(--zag-fill), linear-gradient(to bottom, #000 18%, transparent 92%);
-    -webkit-mask-repeat: repeat-x, no-repeat;
-    mask-repeat: repeat-x, no-repeat;
-    -webkit-mask-size: var(--zag-w) var(--zag-h), 100% 100%;
-    mask-size: var(--zag-w) var(--zag-h), 100% 100%;
-    -webkit-mask-composite: source-in;
-    mask-composite: intersect;
+    -webkit-mask-image: var(--zag-fill);
+    mask-image: var(--zag-fill);
+    -webkit-mask-repeat: repeat-x;
+    mask-repeat: repeat-x;
+    -webkit-mask-size: var(--zag-w) var(--zag-h);
+    mask-size: var(--zag-w) var(--zag-h);
   }
 
   /* The edge drawn along that boundary. It fades in with the scroll, the
