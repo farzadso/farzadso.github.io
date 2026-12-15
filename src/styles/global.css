@@ -114,12 +114,18 @@ body::before {
     radial-gradient(40% 40% at 88% 8%, rgba(255, 183, 120, 0.05), transparent 72%);
 }
 
+/* Above the header and anything else that floats, not below it. Painted
+   underneath, the grain stopped at the header's own panel, which left the
+   bar a cleaner tone than the page and made the torn edge look like a
+   colour cut. It has to lie over the whole viewport for the page to read
+   as one surface. The command palette is a modal dialog and sits in the
+   top layer, so it stays clear of this. */
 body::after {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 1;
+  z-index: 90;
   opacity: 0.4;
   mix-blend-mode: soft-light;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
