@@ -98,9 +98,14 @@ const avatar = '/assets/profile/avatar.png';
     --card-shadow:
       0 1px 0 rgba(255, 255, 255, 0.04) inset,
       0 18px 40px -14px rgba(0, 0, 0, 0.65);
-    --band-from: #22405c;
-    --band-to: #3a6b96;
-    --band-ink: #e8eef4;
+    /* On a near-black page a band at the blue's own lightness is a patch of
+       daylight. It is taken right down here, closer to the card than to the
+       blue it started from, and the button carries the colour instead. */
+    --band-from: #15232e;
+    --band-to: #24384a;
+    --band-ink: #cfdeeb;
+    --pill-bg: #2f4f6d;
+    --pill-ink: #dde9f3;
   }
 
   :global(html[data-theme='light']) .card {
@@ -113,6 +118,8 @@ const avatar = '/assets/profile/avatar.png';
     --band-from: #3c5f84;
     --band-to: #6d93b8;
     --band-ink: #ffffff;
+    --pill-bg: #4a749c;
+    --pill-ink: #ffffff;
   }
 
   /* --- LinkedIn: a cover band with the face sitting over it ----------- */
@@ -143,8 +150,8 @@ const avatar = '/assets/profile/avatar.png';
     margin-top: 0.75rem;
     padding: 0.3rem 0.95rem;
     border-radius: 999px;
-    background: var(--band-to);
-    color: var(--band-ink);
+    background: var(--pill-bg);
+    color: var(--pill-ink);
     font-size: var(--step--2);
     letter-spacing: 0.01em;
   }
