@@ -13,6 +13,15 @@ import { external } from '../lib/links';
 ---
 
 <section class="hero" data-glow style={`--glow-color:#ff4d2e`}>
+  <img
+    class="portrait"
+    src="/assets/profile/farzad.webp"
+    alt=""
+    width="800"
+    height="1072"
+    decoding="async"
+    aria-hidden="true"
+  />
 
   <div class="shell">
     <p class="mono where rise" style="--i: 0">
@@ -71,6 +80,58 @@ import { external } from '../lib/links';
     padding-block: clamp(3rem, 2rem + 7vw, 7rem) clamp(3.5rem, 2rem + 6vw, 6.5rem);
   }
 
+
+  /* He bleeds off the right edge of the page rather than sitting in the
+     middle of it: a rectangle, in colour, at full strength. Desaturated
+     and vignetted into an oval it read as a memorial portrait, which is
+     the one thing a photograph of a living person on his own site must
+     not do. The only softening left is where the picture approaches the
+     text and where it meets the header and the divider, and all of it is
+     straight, so no oval forms. The grain over the viewport falls on it
+     with everything else, which is what seats it on the page. */
+  .hero > .portrait {
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: clamp(17rem, 36vw, 32rem);
+    height: 100%;
+    object-fit: cover;
+    object-position: 46% 32%;
+    pointer-events: none;
+    filter: saturate(0.78) contrast(1.02);
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 2%, #000 46%),
+      linear-gradient(to bottom, transparent 1%, #000 20%, #000 80%, transparent 99%);
+    mask-image:
+      linear-gradient(to right, transparent 2%, #000 46%),
+      linear-gradient(to bottom, transparent 1%, #000 20%, #000 80%, transparent 99%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+    --portrait-opacity: 0.92;
+    opacity: 0;
+    animation: portrait-in 1.2s var(--ease-out-soft) 0.35s forwards;
+  }
+
+  /* A photograph shot in daylight is a lamp on a near-black page. Dimmed
+     and cooled a little, not faded out. */
+  :global(html[data-theme='dark']) .hero > .portrait,
+  :global(html:not([data-theme='light'])) .hero > .portrait {
+    filter: saturate(0.6) contrast(0.96) brightness(0.72);
+    --portrait-opacity: 0.68;
+  }
+
+  @keyframes portrait-in {
+    to { opacity: var(--portrait-opacity); }
+  }
+
+  /* Below this the paragraph reaches far enough right to run across him,
+     and there is no width left to give the picture that the text does not
+     need first. */
+  @media (max-width: 70rem) {
+    .hero > .portrait { display: none; }
+  }
 
   .where {
     color: var(--ink-dim);
