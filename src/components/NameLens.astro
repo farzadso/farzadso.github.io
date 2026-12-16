@@ -84,12 +84,20 @@ const lines = text.split('\n');
   /* The pickaxe is CC0, from "Pixel Pickaxe and Axe" by 6666 on
      OpenGameArt. It is drawn at two image pixels to each of its own and
      shown at the size it was cut at, so it is never resampled into mush.
-     The pointer sits on the tip of the left blade, the pixel that lands. */
+
+     It rests turned 45 degrees anticlockwise about the end of the handle:
+     upright, a straight shaft under a crossbar read as a cross. Turned, one
+     blade points into the letters and the handle trails off down and to
+     the right, the way a tool is held. The box is placed so that blade's
+     tip, after the turn, sits on the pointer. */
   .tool {
     position: absolute;
-    left: -1px;
-    top: -17px;
+    left: 17px;
+    top: -36px;
     opacity: 0;
+    /* On the wrapper, so the shadow falls down and to the right instead of
+       turning with the sprite. */
+    filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.28));
     transform: translateY(5px);
     transition:
       opacity 0.18s var(--ease),
@@ -101,9 +109,10 @@ const lines = text.split('\n');
     width: 30px;
     height: 48px;
     image-rendering: pixelated;
-    /* The swing turns about the end of the handle, where a hand would be. */
+    /* The rest pose and the swing both turn about the end of the handle,
+       where a hand would be. */
     transform-origin: 15px 47px;
-    filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.28));
+    transform: rotate(-45deg);
   }
 
   .reticle[data-on] .tool {
@@ -358,6 +367,10 @@ const lines = text.split('\n');
         const pick = reticle.querySelector<HTMLElement>('[data-pick]');
         const SWING = 320;
         const LANDS = 0.56;
+        // The animation replaces the resting transform while it runs, so
+        // every frame carries the rest angle as well.
+        const REST = -45;
+        const at = (deg: number) => `rotate(${REST + deg}deg)`;
         let motion: Animation | null = null;
         let impact = 0;
         if (pick) {
@@ -366,11 +379,11 @@ const lines = text.split('\n');
             motion?.cancel();
             motion = pick.animate(
               [
-                { transform: 'rotate(0deg)', easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' },
-                { transform: 'rotate(32deg)', offset: 0.38, easing: 'cubic-bezier(0.7, 0, 1, 0.5)' },
-                { transform: 'rotate(-9deg)', offset: LANDS, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
-                { transform: 'rotate(5deg)', offset: 0.76 },
-                { transform: 'rotate(0deg)' },
+                { transform: at(0), easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' },
+                { transform: at(32), offset: 0.38, easing: 'cubic-bezier(0.7, 0, 1, 0.5)' },
+                { transform: at(-9), offset: LANDS, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
+                { transform: at(5), offset: 0.76 },
+                { transform: at(0) },
               ],
               { duration: SWING },
             );
