@@ -37,7 +37,6 @@ export const projects: Project[] = [
     stack: ['Swift', 'AppKit', 'GameController'],
     body: [
       'A menu-bar app that reports controller battery level, with per-controller selection, charging state and configurable polling. Native frameworks, no third-party dependencies.',
-      'The README sets out which controller was tested on real hardware and which paths are only covered by simulated tests. Every release ships checksums.',
     ],
     links: [
       { label: 'Source', href: 'https://github.com/farzadso/dualsense-battery' },
