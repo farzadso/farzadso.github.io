@@ -6,7 +6,7 @@ export const site = {
   github: 'https://github.com/farzadso',
   linkedin: 'https://www.linkedin.com/in/farzad-soltani/',
   description:
-    'Lead software engineer in Toronto. I build products end to end, from SwiftUI on the device to the infrastructure underneath.',
+    'Lead software engineer in Toronto. I build products end to end, from the interface people use to the infrastructure underneath.',
 } as const;
 
 export type Project = {
