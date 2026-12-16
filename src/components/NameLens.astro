@@ -19,17 +19,16 @@ const lines = text.split('\n');
 </h1>
 
 <span class="reticle" data-reticle aria-hidden="true">
-  <span class="ring">
-    <svg viewBox="0 0 40 40" width="40" height="40" fill="none" aria-hidden="true">
-      <circle cx="20" cy="20" r="15.5" stroke="currentColor" stroke-width="1.4" opacity="0.75" />
-      <path
-        d="M20 1.5v6M20 32.5v6M1.5 20h6M32.5 20h6"
-        stroke="currentColor"
-        stroke-width="1.75"
-        stroke-linecap="round"
-      />
-      <circle cx="20" cy="20" r="2.1" fill="currentColor" />
-    </svg>
+  <span class="tool">
+    <img
+      class="pick"
+      data-pick
+      src="/assets/cursor/pickaxe.png"
+      width="30"
+      height="48"
+      alt=""
+      decoding="async"
+    />
   </span>
   <span class="tag mono" data-tag-idle>Click</span>
   <span class="tag mono" data-tag-broken>Move away</span>
@@ -89,7 +88,31 @@ const lines = text.split('\n');
     will-change: transform;
   }
 
-  .ring,
+  /* The pickaxe is CC0, from "Pixel Pickaxe and Axe" by 6666 on
+     OpenGameArt. It is drawn at two image pixels to each of its own and
+     shown at the size it was cut at, so it is never resampled into mush.
+     The pointer sits on the tip of the left blade, the pixel that lands. */
+  .tool {
+    position: absolute;
+    left: -1px;
+    top: -17px;
+    opacity: 0;
+    transform: translateY(5px);
+    transition:
+      opacity 0.18s var(--ease),
+      transform 0.24s var(--ease-out-soft);
+  }
+
+  .pick {
+    display: block;
+    width: 30px;
+    height: 48px;
+    image-rendering: pixelated;
+    /* The swing turns about the end of the handle, where a hand would be. */
+    transform-origin: 15px 47px;
+    filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.28));
+  }
+
   .tag {
     position: absolute;
     opacity: 0;
@@ -102,22 +125,12 @@ const lines = text.split('\n');
       transform 0.28s var(--ease-out-soft);
   }
 
-  .ring {
-    top: 0;
-    left: 0;
-    display: block;
-    transform: translate(-50%, -50%) scale(0.55) rotate(-25deg);
-  }
-
-  /* Inline SVG sits on a text baseline, which left a descender's worth of
-     space below it and threw the centring off by about 5px. */
-  .ring svg { display: block; }
-
   /* .mono is a global utility and sets its own colour, so this has to be
      specific enough to win it back. */
   .reticle .tag {
-    top: 0;
-    left: 1.85rem;
+    /* Clear of the right blade, level with the head. */
+    top: -0.5rem;
+    left: 2.4rem;
     white-space: nowrap;
     color: var(--accent);
     font-size: 0.6rem;
@@ -126,9 +139,9 @@ const lines = text.split('\n');
     transform: translate(-0.4rem, -50%);
   }
 
-  .reticle[data-on] .ring {
+  .reticle[data-on] .tool {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+    transform: none;
   }
 
   .reticle[data-on] .tag[data-tag-idle],
@@ -140,12 +153,6 @@ const lines = text.split('\n');
   .reticle[data-on][data-broken] .tag[data-tag-idle] {
     opacity: 0;
     transform: translate(-0.4rem, -50%);
-  }
-
-  /* Pressed: the ring tightens onto the point of impact. */
-  .reticle[data-on][data-press] .ring {
-    transform: translate(-50%, -50%) scale(0.78) rotate(0deg);
-    transition-duration: 0.1s;
   }
 
   :global(html[data-theme='light']) .reticle {
@@ -256,6 +263,9 @@ const lines = text.split('\n');
     let broken = false;
     let mendTimer = 0;
     let onReticleMove: ((x: number, y: number) => void) | null = null;
+    // Set when the pickaxe is in use: it swings, and calls back on the frame
+    // the head lands, which is when the name should break.
+    let swing: ((onImpact: () => void) => void) | null = null;
     let onStateChange: ((isBroken: boolean) => void) | null = null;
 
     const scatter = (px: number, py: number) => {
@@ -342,7 +352,11 @@ const lines = text.split('\n');
     };
 
     lens.addEventListener('pointerdown', (e) => {
-      scatter(e.clientX, e.clientY);
+      const x = e.clientX;
+      const y = e.clientY;
+      const hit = () => scatter(x, y);
+      if (swing) swing(hit);
+      else hit();
       // A touch never fires pointerleave, so on a phone the pieces would stay
       // scattered for good. Put them back on their own instead.
       if (e.pointerType !== 'mouse') window.setTimeout(mend, 1500);
@@ -387,8 +401,36 @@ const lines = text.split('\n');
           reticle.setAttribute('data-on', '');
         });
         lens.addEventListener('pointerleave', () => reticle.removeAttribute('data-on'));
-        lens.addEventListener('pointerdown', () => reticle.setAttribute('data-press', ''));
-        window.addEventListener('pointerup', () => reticle.removeAttribute('data-press'));
+
+        // --- The swing -------------------------------------------------
+        // Back, then down through the point, a short bite past it, and
+        // home. Each click starts it over, so a quick run of clicks reads
+        // as someone working at the stone.
+        const pick = reticle.querySelector<HTMLElement>('[data-pick]');
+        const SWING = 320;
+        const LANDS = 0.56;
+        let motion: Animation | null = null;
+        let impact = 0;
+        if (pick) {
+          swing = (onImpact) => {
+            window.clearTimeout(impact);
+            motion?.cancel();
+            motion = pick.animate(
+              [
+                { transform: 'rotate(0deg)', easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' },
+                { transform: 'rotate(32deg)', offset: 0.38, easing: 'cubic-bezier(0.7, 0, 1, 0.5)' },
+                { transform: 'rotate(-9deg)', offset: LANDS, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
+                { transform: 'rotate(5deg)', offset: 0.76 },
+                { transform: 'rotate(0deg)' },
+              ],
+              { duration: SWING },
+            );
+            impact = window.setTimeout(onImpact, SWING * LANDS);
+          };
+          // Out of the name before the head comes down: no blow lands, or
+          // the pieces would break after the mend and stay scattered.
+          lens.addEventListener('pointerleave', () => window.clearTimeout(impact));
+        }
         window.addEventListener('blur', () => reticle.removeAttribute('data-on'));
 
         onReticleMove = place;
