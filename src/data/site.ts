@@ -62,7 +62,7 @@ export const projects: Project[] = [
     stack: ['watchOS', 'Sound Analysis', 'Core Haptics'],
     body: [
       'Runs standalone on the watch. It scores short audio windows with Apple’s built-in sound classifier, waits for several separate snores before reacting, then plays an escalating haptic. Audio never leaves the watch and is never written to disk.',
-      'watchOS suspends apps on wrist down and mutes haptics while the microphone is live. An earlier version held the app open with a workout session, which made the watch treat the whole night as exercise.',
+      'Most of the work was keeping it listening through the night with the screen off.',
     ],
     links: [],
   },
