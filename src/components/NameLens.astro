@@ -52,6 +52,11 @@ const lines = text.split('\n');
     font-size: var(--step-4);
     letter-spacing: -0.04em;
     margin: 1.4rem 0 clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    /* A heading is a block, so this one reached the full width of the shell
+       and the reticle appeared, and the name could be struck, a long way
+       out into empty space to the right of the last letter. Shrunk to the
+       letters it actually contains, with each line shrunk to its own. */
+    width: fit-content;
     /* Replaced by the reticle once the script runs; this is the fallback. */
     cursor: pointer;
     /* The heading is a click target, and a click that drags a hair selects
@@ -151,7 +156,7 @@ const lines = text.split('\n');
     .reticle { display: none; }
   }
 
-  .line { display: block; white-space: nowrap; }
+  .line { display: block; width: fit-content; white-space: nowrap; }
 
   .g {
     display: inline-block;
