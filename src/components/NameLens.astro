@@ -30,8 +30,6 @@ const lines = text.split('\n');
       decoding="async"
     />
   </span>
-  <span class="tag mono" data-tag-idle>Click</span>
-  <span class="tag mono" data-tag-broken>Move away</span>
 </span>
 
 <style>
@@ -77,11 +75,6 @@ const lines = text.split('\n');
     width: 0;
     height: 0;
     z-index: 40;
-    color: var(--accent);
-    /* The reticle sits on top of the name, and the glyphs under the pointer
-       are tinted the same accent, so the two cancelled each other out. A
-       halo in the ground colour cuts it back out of whatever is behind it. */
-    --halo: rgba(7, 6, 6, 0.92);
     pointer-events: none;
     /* No transition here: this follows the pointer and must not lag. */
     transform: translate3d(var(--x, -200px), var(--y, -200px), 0);
@@ -113,50 +106,9 @@ const lines = text.split('\n');
     filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.28));
   }
 
-  .tag {
-    position: absolute;
-    opacity: 0;
-    filter:
-      drop-shadow(0 0 1px var(--halo))
-      drop-shadow(0 0 3px var(--halo))
-      drop-shadow(0 0 7px var(--halo));
-    transition:
-      opacity 0.2s var(--ease),
-      transform 0.28s var(--ease-out-soft);
-  }
-
-  /* .mono is a global utility and sets its own colour, so this has to be
-     specific enough to win it back. */
-  .reticle .tag {
-    /* Clear of the right blade, level with the head. */
-    top: -0.5rem;
-    left: 2.4rem;
-    white-space: nowrap;
-    color: var(--accent);
-    font-size: 0.6rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    transform: translate(-0.4rem, -50%);
-  }
-
   .reticle[data-on] .tool {
     opacity: 1;
     transform: none;
-  }
-
-  .reticle[data-on] .tag[data-tag-idle],
-  .reticle[data-on][data-broken] .tag[data-tag-broken] {
-    opacity: 0.85;
-    transform: translate(0, -50%);
-  }
-
-  .reticle[data-on][data-broken] .tag[data-tag-idle] {
-    opacity: 0;
-    transform: translate(-0.4rem, -50%);
-  }
-
-  :global(html[data-theme='light']) .reticle {
-    --halo: rgba(250, 247, 242, 0.95);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -266,7 +218,6 @@ const lines = text.split('\n');
     // Set when the pickaxe is in use: it swings, and calls back on the frame
     // the head lands, which is when the name should break.
     let swing: ((onImpact: () => void) => void) | null = null;
-    let onStateChange: ((isBroken: boolean) => void) | null = null;
 
     const scatter = (px: number, py: number) => {
       measure();
@@ -274,7 +225,6 @@ const lines = text.split('\n');
       lens.removeAttribute('data-mending');
       lens.setAttribute('data-broken', '');
       broken = true;
-      onStateChange?.(true);
 
       // The heading spans the column, so a click to the right of the last
       // letter would shove every piece one way. Pull the impact back onto the
@@ -336,7 +286,6 @@ const lines = text.split('\n');
     const mend = () => {
       if (!broken) return;
       broken = false;
-      onStateChange?.(false);
       lens.removeAttribute('data-broken');
       lens.setAttribute('data-mending', '');
 
@@ -434,10 +383,6 @@ const lines = text.split('\n');
         window.addEventListener('blur', () => reticle.removeAttribute('data-on'));
 
         onReticleMove = place;
-        onStateChange = (isBroken) =>
-          isBroken
-            ? reticle.setAttribute('data-broken', '')
-            : reticle.removeAttribute('data-broken');
       }
 
       window.addEventListener('pointermove', onMove, { passive: true });
