@@ -1,0 +1,67 @@
+---
+import { site } from '../data/site';
+import { external } from '../lib/links';
+---
+
+<footer>
+  <div class="shell inner">
+    <p class="mono">{site.name}</p>
+    <ul>
+      <li><a class="mono link-quiet" href={`mailto:${site.email}`}>Email</a></li>
+      <li><a class="mono link-quiet" href={site.github} {...external(site.github, "me")}>GitHub</a></li>
+      <li><a class="mono link-quiet" href={site.linkedin} {...external(site.linkedin, "me")}>LinkedIn</a></li>
+      <li><a class="mono link-quiet" href="https://github.com/farzadso/farzadso.github.io" target="_blank" rel="noopener noreferrer">Source</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  footer {
+    position: relative;
+    padding-block: 2.5rem 3.5rem;
+    margin-top: 2rem;
+  }
+
+  /* Same pinked edge the sections use. */
+  footer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--zig-h);
+    background: var(--rule);
+    pointer-events: none;
+    -webkit-mask-image: var(--zig);
+    mask-image: var(--zig);
+    -webkit-mask-repeat: repeat-x;
+    mask-repeat: repeat-x;
+    -webkit-mask-size: var(--zig-w) var(--zig-h);
+    mask-size: var(--zig-w) var(--zig-h);
+  }
+
+  @supports not ((-webkit-mask-image: url('')) or (mask-image: url(''))) {
+    footer { border-top: 1px solid var(--rule); }
+    footer::before { display: none; }
+  }
+
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  p { margin: 0; font-size: var(--step--2); }
+
+  ul {
+    display: flex;
+    gap: 1.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  a { font-size: var(--step--2); text-decoration: none; }
+</style>

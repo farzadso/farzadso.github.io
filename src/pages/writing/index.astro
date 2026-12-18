@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<Base title="Writing" description="An archive of posts on Oracle APEX, written in 2017.">
+  <section class="shell page">
+    <p class="mono rise" style="--i: 0">Archive &nbsp;·&nbsp; {posts.length} posts</p>
+    <h1 class="rise" style="--i: 1">Writing</h1>
+    <p class="lede rise" style="--i: 2">
+      Posts about Oracle APEX from 2017, when I was building plugins for it.
+      They are still here because people still land on them.
+    </p>
+
+    <div class="list rise" style="--i: 3">
+      <PostList posts={posts} reveal={false} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page { padding-block: clamp(3rem, 2rem + 5vw, 5.5rem) clamp(3rem, 2rem + 4vw, 5rem); }
+
+  h1 {
+    font-size: var(--step-3);
+    font-variation-settings: 'opsz' 40;
+    margin: 1.1rem 0 1.5rem;
+  }
+
+  .lede { max-width: 54ch; }
+
+  .list { margin-top: clamp(2.5rem, 2rem + 3vw, 4rem); }
+</style>

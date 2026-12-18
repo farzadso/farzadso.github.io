@@ -1,0 +1,112 @@
+---
+import { projects } from '../data/site';
+import { external } from '../lib/links';
+---
+
+<section class="section" id="work" data-glow style={`--glow-color:#7c6cff`}>
+  <div class="shell">
+    <div class="section-head" data-reveal>
+      <p class="mono">Also built</p>
+      <h2>Smaller things</h2>
+    </div>
+
+    <ol>
+      {projects.map((project, index) => (
+        <li data-reveal style={`--i: ${index + 1}`}>
+          <article>
+            <header>
+              <h3>{project.name}</h3>
+              <p class="mono year">{project.year}</p>
+            </header>
+
+            <div class="col">
+              <p class="tagline">{project.tagline}</p>
+              {project.body.map((para) => <p>{para}</p>)}
+
+              <p class="meta">
+                <span class="mono stack">{project.stack.join(' · ')}</span>
+                {project.links.map((link) => (
+                  <a class="mono link-quiet" href={link.href} {...external(link.href)}>{link.label}</a>
+                ))}
+              </p>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+  }
+
+  li { border-top: 1px solid var(--rule); }
+  li:first-child { border-top: 0; }
+
+  article {
+    display: grid;
+    gap: 0.75rem;
+    padding-block: clamp(1.75rem, 1rem + 2.5vw, 2.75rem);
+    transition: opacity 0.4s var(--ease);
+  }
+
+  @media (min-width: 52rem) {
+    article { grid-template-columns: 9.5rem minmax(0, 1fr); gap: 0 2rem; }
+    header { grid-column: 1; }
+    .col { grid-column: 2; }
+  }
+
+  header { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; align-content: start; }
+
+  @media (min-width: 52rem) {
+    header { display: grid; gap: 0.35rem; align-content: start; }
+  }
+
+  h3 {
+    font-size: var(--step-1);
+    font-variation-settings: 'opsz' 20;
+    letter-spacing: -0.018em;
+    transition: color 0.35s var(--ease);
+  }
+
+  .year { font-size: var(--step--2); }
+
+  .tagline {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.4;
+    letter-spacing: -0.012em;
+    margin-bottom: 1rem;
+    max-width: 38ch;
+    font-variation-settings: 'opsz' 18;
+  }
+
+  .col p:not(.tagline):not(.meta) {
+    color: var(--ink-dim);
+    font-size: var(--step--1);
+    line-height: 1.62;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.4rem;
+    margin: 1.4rem 0 0;
+  }
+
+  .stack { font-size: var(--step--2); letter-spacing: 0.1em; }
+  .meta a { font-size: var(--step--2); text-decoration: none; }
+
+  /* Hovering one row quiets the others. */
+  @media (hover: hover) and (min-width: 52rem) {
+    ol:hover article { opacity: 0.45; }
+    ol:hover li:hover article { opacity: 1; }
+    li:hover h3 { color: var(--accent); }
+  }
+</style>

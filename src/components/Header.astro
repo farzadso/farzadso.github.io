@@ -1,0 +1,209 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import CommandPalette from './CommandPalette.astro';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const onHome = path === '/';
+
+const nav = [
+  { label: 'Work', href: '/#growcery' },
+  { label: 'Experience', href: '/#experience' },
+  { label: 'Writing', href: '/writing' },
+];
+---
+
+<header class="head" data-head data-home={onHome ? '' : undefined}>
+  <div class="shell head-inner">
+    <a class="sig" href="/" aria-label="Farzad Soltani, home">
+      <!-- A monogram holds the slot; the full name only appears once the
+           hero has scrolled away, so the header never repeats it. -->
+      <span class="mark" aria-hidden="true">FS</span>
+      <span class="full" aria-hidden="true">Farzad Soltani</span>
+    </a>
+
+    <nav aria-label="Primary">
+      <ul>
+        {nav.map((item) => (
+          <li>
+            <a
+              class="nav-link mono"
+              href={item.href}
+              aria-current={path === item.href ? 'page' : undefined}
+            >{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="tools">
+      <CommandPalette />
+      <ThemeToggle />
+    </div>
+  </div>
+</header>
+
+<style>
+  .head {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    backdrop-filter: blur(14px) saturate(140%);
+    background: color-mix(in oklab, var(--ground) 80%, transparent);
+  }
+
+  /* The panel itself ends in teeth: this band carries the header's own
+     background in the shape of the zigzag, so content scrolling past goes
+     under the teeth instead of being crossed by a line.
+
+     No blur here, unlike the bar above it. Frosted, the teeth smeared
+     whatever was passing beneath them and the band read as a strip of
+     glass laid over the page rather than as the edge of the panel. The
+     same tint without the blur keeps the teeth crisp, matches the bar
+     wherever the page behind is flat, and still lets the bloom through. */
+  .head::before {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: var(--zag-h);
+    pointer-events: none;
+    background: color-mix(in oklab, var(--ground) 80%, transparent);
+    -webkit-mask-image: var(--zag-fill);
+    mask-image: var(--zag-fill);
+    -webkit-mask-repeat: repeat-x;
+    mask-repeat: repeat-x;
+    -webkit-mask-size: var(--zag-w) var(--zag-h);
+    mask-size: var(--zag-w) var(--zag-h);
+  }
+
+  /* The edge drawn along that boundary. It fades in with the scroll, the
+     same as the hairline it replaces. */
+  .head::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: var(--zag-h);
+    background: var(--zig-ink);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s var(--ease);
+    -webkit-mask-image: var(--zag);
+    mask-image: var(--zag);
+    -webkit-mask-repeat: repeat-x;
+    mask-repeat: repeat-x;
+    -webkit-mask-size: var(--zag-w) var(--zag-h);
+    mask-size: var(--zag-w) var(--zag-h);
+  }
+
+  .head[data-scrolled]::after { opacity: 1; }
+
+  @supports not ((-webkit-mask-image: url('')) or (mask-image: url(''))) {
+    .head { border-bottom: 1px solid transparent; transition: border-color 0.4s var(--ease); }
+    .head[data-scrolled] { border-bottom-color: var(--rule); }
+    .head::before, .head::after { display: none; }
+  }
+
+  .head-inner {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+    min-height: 4.5rem;
+  }
+
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .sig {
+    text-decoration: none;
+    margin-right: auto;
+    display: grid;
+    min-width: 2.5rem;
+  }
+
+  .mark, .full {
+    grid-area: 1 / 1;
+    font-family: var(--font-display);
+    white-space: nowrap;
+    transition: opacity 0.4s var(--ease), transform 0.5s var(--ease-out-soft);
+  }
+
+  .mark {
+    font-size: 1.1rem;
+    letter-spacing: 0.04em;
+    font-variation-settings: 'wght' 500;
+  }
+
+  .full {
+    font-size: 1.1rem;
+    letter-spacing: -0.015em;
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+
+  /* Off the homepage there is no hero, so show the name straight away. */
+  .head:not([data-home]) .mark,
+  .head[data-scrolled] .mark { opacity: 0; transform: translateY(-0.4rem); }
+
+  .head:not([data-home]) .full,
+  .head[data-scrolled] .full { opacity: 1; transform: none; }
+
+  /* On a narrow screen there is no room for the name beside three nav
+     items, and it was running straight over them. The monogram holds the
+     slot the whole way down instead. */
+  @media (max-width: 34rem) {
+    .full { display: none; }
+
+    .head:not([data-home]) .mark,
+    .head[data-scrolled] .mark { opacity: 1; transform: none; }
+  }
+
+  nav ul {
+    display: flex;
+    gap: clamp(0.9rem, 2.2vw, 2.1rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav-link {
+    font-size: var(--step--2);
+    text-decoration: none;
+    color: var(--ink-dim);
+    position: relative;
+    transition: color 0.3s var(--ease);
+  }
+
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 100%;
+    bottom: -0.4rem;
+    height: 1px;
+    background: var(--accent);
+    transition: right 0.4s var(--ease-out-soft);
+  }
+
+  .nav-link:hover, .nav-link:focus-visible, .nav-link[aria-current='page'] { color: var(--ink); }
+  .nav-link:hover::after, .nav-link:focus-visible::after, .nav-link[aria-current='page']::after { right: 0; }
+
+  @media (max-width: 34rem) {
+    nav ul { gap: 0.9rem; }
+    .nav-link { font-size: 0.74rem; letter-spacing: 0.06em; }
+  }
+</style>
+
+<script>
+  const head = document.querySelector<HTMLElement>('[data-head]');
+  if (head) {
+    const sync = () => head.toggleAttribute('data-scrolled', window.scrollY > 140);
+    sync();
+    window.addEventListener('scroll', sync, { passive: true });
+  }
+</script>

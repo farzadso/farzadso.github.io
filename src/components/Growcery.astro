@@ -1,0 +1,175 @@
+---
+import GrowceryMark from './GrowceryMark.astro';
+
+const facts = [
+  ['Platform', 'iOS, Apple Watch, widgets'],
+  ['App', 'SwiftUI, Firebase, offline-first'],
+  ['API', 'Express, TypeScript, Firebase Auth'],
+  ['Site', 'Nuxt 3'],
+];
+
+const detail = [
+  'I designed the interface, drew the icons and the app mark, and set the type and colour.',
+  'Offline-first. The copy on your phone is the source of truth, so you can add and tick off items with no signal and everything syncs when you are back.',
+  'Per-list invites with viewer and editor roles. A link works once and expires after a day.',
+  'Widgets, an Apple Watch app, and adding items by voice through Siri and Shortcuts.',
+  'A pre-commit hook runs a build check and a pre-push hook runs the full suite on a simulator, so nothing leaves the machine untested.',
+];
+import { external } from '../lib/links';
+---
+
+<section class="section" id="growcery" data-glow style={`--glow-color:#ff4d4d`}>
+  <div class="shell">
+    <div class="section-head" data-reveal>
+      <p class="mono">Live</p>
+      <h2 class="title"><GrowceryMark size={36} />Growcery</h2>
+    </div>
+
+    <div class="grid">
+      <div class="prose" data-reveal style="--i: 1">
+        <p class="lede">
+          A shared grocery list for a household. One list, updating in real time,
+          that still works with no signal.
+        </p>
+        <p>
+          I built all of it. The SwiftUI app, the API behind it, and the marketing
+          site. It is on the App Store.
+        </p>
+
+        <ul class="detail">
+          {detail.map((line) => <li>{line}</li>)}
+        </ul>
+
+        <p class="links">
+          <a class="cta" href="https://apps.apple.com/app/id6791353082" target="_blank" rel="noopener noreferrer">
+            <svg class="apple" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">
+              <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" />
+            </svg>
+            Download on the App Store
+          </a>
+          <a class="mono link-quiet" href="https://growcery.app" target="_blank" rel="noopener noreferrer">growcery.app</a>
+        </p>
+      </div>
+
+      <aside data-reveal style="--i: 2">
+        <dl>
+          {facts.map(([k, v]) => (
+            <div class="row">
+              <dt class="mono">{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* The mark is inline on the baseline, so it seats against the wordmark the
+     way a capital does and the heading keeps the baseline the label aligns to. */
+  .title :global(.mark) {
+    display: inline-block;
+    vertical-align: baseline;
+    margin-right: 0.5rem;
+    /* The basket's ink stops 4.4 of 32 units short of the box, so the box
+       bottom sitting on the baseline leaves the mark floating. Drop it by
+       that measured gap to seat the ink itself on the baseline. */
+    transform: translateY(calc(var(--mark-size, 36px) * 0.1375));
+  }
+
+  .grid {
+    display: grid;
+    gap: clamp(2.5rem, 1rem + 5vw, 4.5rem);
+  }
+
+  @media (min-width: 58rem) {
+    .grid { grid-template-columns: minmax(0, 1fr) 17rem; }
+  }
+
+  .prose .lede { margin-bottom: 1.5rem; max-width: 40ch; }
+  .prose > p { color: var(--ink-dim); }
+
+  .detail {
+    list-style: none;
+    margin: 2.25rem 0 2.5rem;
+    padding: 0;
+    display: grid;
+    gap: 1.05rem;
+    max-width: var(--measure);
+  }
+
+  .detail li {
+    position: relative;
+    padding-left: 1.5rem;
+    color: var(--ink-dim);
+    font-size: var(--step--1);
+    line-height: 1.62;
+  }
+
+  /* A hairline tick rather than a bullet. */
+  .detail li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 0.7rem;
+    height: 1px;
+    background: var(--rule-strong);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin: 0;
+  }
+
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+    font-size: var(--step--1);
+    padding: 0.65rem 1.2rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    transition: border-color 0.3s var(--ease), background 0.3s var(--ease), color 0.3s var(--ease);
+  }
+
+  /* The glyph sits slightly high on its own baseline. */
+  .apple { flex: none; margin-top: -2px; }
+
+  .cta:hover, .cta:focus-visible {
+    border-color: var(--accent);
+    background: var(--accent-wash);
+    color: var(--accent);
+  }
+
+  .links .link-quiet { font-size: var(--step--2); text-decoration: none; }
+
+  aside { border-top: 1px solid var(--rule); padding-top: 1.5rem; }
+
+  @media (min-width: 58rem) {
+    aside {
+      border-top: 0;
+      border-left: 1px solid var(--rule);
+      padding: 0 0 0 clamp(1.5rem, 2vw, 2.5rem);
+    }
+  }
+
+  dl { margin: 0; display: grid; gap: 1.15rem; }
+
+  .row { display: grid; gap: 0.3rem; }
+
+  dt { font-size: var(--step--2); letter-spacing: 0.13em; }
+
+  dd {
+    margin: 0;
+    font-size: var(--step--1);
+    color: var(--ink);
+    line-height: 1.45;
+  }
+
+</style>

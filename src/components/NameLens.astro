@@ -1,0 +1,422 @@
+---
+interface Props { text: string; }
+const { text } = Astro.props;
+const lines = text.split('\n');
+---
+
+<h1 class="lens" aria-label={text.replace('\n', ' ')} data-lens>
+  {lines.map((line, li) => (
+    <span class="line" aria-hidden="true">
+      {[...line].map((ch, ci) => (
+        <span
+          class="g"
+          data-g
+          style={`--i: ${li * 8 + ci}`}
+        >{ch === ' ' ? ' ' : ch}</span>
+      ))}
+    </span>
+  ))}
+</h1>
+
+<span class="reticle" data-reticle aria-hidden="true">
+  <span class="tool">
+    <img
+      class="pick"
+      data-pick
+      src="/assets/cursor/pickaxe.png"
+      width="30"
+      height="48"
+      alt=""
+      decoding="async"
+    />
+  </span>
+</span>
+
+<style>
+  /* Registered so the lens value can interpolate instead of snapping. */
+  @property --t {
+    syntax: '<number>';
+    initial-value: 0;
+    inherits: false;
+  }
+
+  @property --dx { syntax: '<length>'; initial-value: 0px; inherits: false; }
+  @property --dy { syntax: '<length>'; initial-value: 0px; inherits: false; }
+  @property --rot { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+  @property --sc { syntax: '<number>'; initial-value: 1; inherits: false; }
+
+  .lens {
+    font-size: var(--step-4);
+    letter-spacing: -0.04em;
+    margin: 1.4rem 0 clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    /* A heading is a block, so this one reached the full width of the shell
+       and the reticle appeared, and the name could be struck, a long way
+       out into empty space to the right of the last letter. Shrunk to the
+       letters it actually contains, with each line shrunk to its own. */
+    width: fit-content;
+    /* Replaced by the reticle once the script runs; this is the fallback. */
+    cursor: pointer;
+    /* The heading is a click target, and a click that drags a hair selects
+       glyphs. Each one is a rotated, displaced inline-block, so the accent
+       selection highlight landed as blocks scattered across the name. */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .lens::selection, .lens .g::selection { background: transparent; }
+
+  /* --- Reticle ------------------------------------------------------ */
+
+  .reticle {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    z-index: 40;
+    pointer-events: none;
+    /* No transition here: this follows the pointer and must not lag. */
+    transform: translate3d(var(--x, -200px), var(--y, -200px), 0);
+    will-change: transform;
+  }
+
+  /* The pickaxe is CC0, from "Pixel Pickaxe and Axe" by 6666 on
+     OpenGameArt. It is drawn at two image pixels to each of its own and
+     shown at the size it was cut at, so it is never resampled into mush.
+
+     It rests turned 45 degrees anticlockwise about the end of the handle:
+     upright, a straight shaft under a crossbar read as a cross. Turned, one
+     blade points into the letters and the handle trails off down and to
+     the right, the way a tool is held. The box is placed so that blade's
+     tip, after the turn, sits on the pointer. */
+  .tool {
+    position: absolute;
+    left: 17px;
+    top: -36px;
+    opacity: 0;
+    /* On the wrapper, so the shadow falls down and to the right instead of
+       turning with the sprite. */
+    filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.28));
+    transform: translateY(5px);
+    transition:
+      opacity 0.18s var(--ease),
+      transform 0.24s var(--ease-out-soft);
+  }
+
+  .pick {
+    display: block;
+    width: 30px;
+    height: 48px;
+    image-rendering: pixelated;
+    /* The rest pose and the swing both turn about the end of the handle,
+       where a hand would be. */
+    transform-origin: 15px 47px;
+    transform: rotate(-45deg);
+  }
+
+  .reticle[data-on] .tool {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reticle { display: none; }
+  }
+
+  .line { display: block; width: fit-content; white-space: nowrap; }
+
+  .g {
+    display: inline-block;
+    --t: 0;
+    font-variation-settings:
+      'opsz' calc(14 + var(--t) * 44),
+      'wght' calc(290 + var(--t) * 420);
+    transform:
+      translate3d(var(--dx), calc(var(--dy) + var(--t) * -0.045em), 0)
+      rotate(var(--rot))
+      scale(var(--sc));
+    color: color-mix(in oklab, var(--ink) calc(100% - var(--t) * 45%), var(--accent));
+    transition:
+      --t 0.26s var(--ease-out-soft),
+      transform 0.26s var(--ease-out-soft),
+      color 0.3s var(--ease);
+  }
+
+
+  /* Struck apart: pieces leave fast and decelerate, like something hit them. */
+  .lens[data-broken] .g {
+    transition:
+      transform 0.55s cubic-bezier(0.14, 0.86, 0.28, 1),
+      color 0.3s var(--ease);
+  }
+
+  /* Coming back: a little overshoot so they settle rather than stop dead. */
+  .lens[data-mending] .g {
+    transition:
+      transform 0.82s cubic-bezier(0.22, 1.12, 0.36, 1),
+      color 0.3s var(--ease);
+  }
+
+  /* Load: the type is struck heavy and settles into place. */
+  .g {
+    animation: set-type 1.05s var(--ease-out-soft) backwards;
+    animation-delay: calc(var(--i) * 42ms + 150ms);
+  }
+
+  @keyframes set-type {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 0.38em, 0) rotate(0deg) scale(1);
+      filter: blur(11px);
+    }
+    60% { opacity: 1; }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+      filter: blur(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .g {
+      animation: none;
+      transition: none;
+      --t: 0;
+    }
+  }
+</style>
+
+<script>
+  const MAX = 1;
+  const RADIUS = 190; // px of influence either side of a glyph's centre
+
+  for (const lens of document.querySelectorAll<HTMLElement>('[data-lens]')) {
+    const glyphs = Array.from(lens.querySelectorAll<HTMLElement>('[data-g]'));
+    if (!glyphs.length) continue;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+
+    let centres: { x: number; y: number }[] = [];
+    const measure = () => {
+      centres = glyphs.map((g) => {
+        const r = g.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      });
+    };
+
+    const apply = (px: number, py: number) => {
+      for (let i = 0; i < glyphs.length; i++) {
+        const c = centres[i];
+        if (!c) continue;
+        const dx = px - c.x;
+        const dy = (py - c.y) * 1.5; // vertical falloff is tighter, so lines stay distinct
+        const d = Math.hypot(dx, dy);
+        // Smooth cosine falloff rather than a linear ramp.
+        const t = d > RADIUS ? 0 : MAX * (0.5 + 0.5 * Math.cos((d / RADIUS) * Math.PI));
+        glyphs[i]!.style.setProperty('--t', t.toFixed(3));
+      }
+    };
+
+    const clear = () => glyphs.forEach((g) => g.style.setProperty('--t', '0'));
+
+    // --- Struck apart on click, back together when the pointer leaves -------
+
+    let broken = false;
+    let mendTimer = 0;
+    let onReticleMove: ((x: number, y: number) => void) | null = null;
+    // Set when the pickaxe is in use: it swings, and calls back on the frame
+    // the head lands, which is when the name should break.
+    let swing: ((onImpact: () => void) => void) | null = null;
+
+    const scatter = (px: number, py: number) => {
+      measure();
+      clearTimeout(mendTimer);
+      lens.removeAttribute('data-mending');
+      lens.setAttribute('data-broken', '');
+      broken = true;
+
+      // The heading spans the column, so a click to the right of the last
+      // letter would shove every piece one way. Pull the impact back onto the
+      // text itself, and it always reads as a blow landing on the name.
+      const xs = centres.map((c) => c.x);
+      const ys = centres.map((c) => c.y);
+      const hitX = Math.min(Math.max(px, Math.min(...xs)), Math.max(...xs));
+      const hitY = Math.min(Math.max(py, Math.min(...ys)), Math.max(...ys));
+
+      // The hero clips its own overflow, so a piece thrown past the edge is
+      // simply cut in half. Fence the debris into the section with a margin.
+      const field = (lens.closest('[data-glow]') ?? lens).getBoundingClientRect();
+      const lensBox = lens.getBoundingClientRect();
+      const bounds = {
+        top: lensBox.top - 24,
+        bottom: lensBox.bottom + 10,
+        left: field.left + 10,
+        right: field.right - 10,
+      };
+
+      for (let i = 0; i < glyphs.length; i++) {
+        const c = centres[i];
+        if (!c) continue;
+
+        let vx = c.x - hitX;
+        let vy = c.y - hitY;
+        const d = Math.hypot(vx, vy) || 1;
+        vx /= d;
+        vy /= d;
+
+        // Gentler than a true explosion. A hard outward shove gave every
+        // letter nearly the same vector and they ended up stacked.
+        const force = 72 / (1 + d / 170);
+        const jitter = 0.7 + Math.random() * 0.6;
+
+        // Neighbours alternate up and down, which guarantees they come apart
+        // instead of landing on each other.
+        const lean = (i % 2 === 0 ? -1 : 1) * (11 + Math.random() * 15);
+
+        const g = glyphs[i]!;
+        const r = g.getBoundingClientRect();
+
+        let dx = vx * force * jitter + (Math.random() - 0.5) * 20;
+        dx = Math.min(Math.max(dx, bounds.left - r.left), bounds.right - r.right);
+
+        // A small lift, so it reads as a knock rather than a slide.
+        let dy = vy * force * jitter + lean - 4;
+        dy = Math.max(dy, bounds.top - r.top);
+        dy = Math.min(dy, bounds.bottom - r.bottom);
+
+        g.style.setProperty('--t', '0');
+        g.style.setProperty('--dx', `${dx.toFixed(1)}px`);
+        g.style.setProperty('--dy', `${dy.toFixed(1)}px`);
+        g.style.setProperty('--rot', `${((Math.random() - 0.5) * 30 * jitter).toFixed(1)}deg`);
+        g.style.setProperty('--sc', (0.93 + Math.random() * 0.12).toFixed(3));
+      }
+    };
+
+    const mend = () => {
+      if (!broken) return;
+      broken = false;
+      lens.removeAttribute('data-broken');
+      lens.setAttribute('data-mending', '');
+
+      for (const g of glyphs) {
+        g.style.setProperty('--dx', '0px');
+        g.style.setProperty('--dy', '0px');
+        g.style.setProperty('--rot', '0deg');
+        g.style.setProperty('--sc', '1');
+      }
+
+      // Hand the lens transition back once everything has settled.
+      mendTimer = window.setTimeout(() => lens.removeAttribute('data-mending'), 860);
+    };
+
+    lens.addEventListener('pointerdown', (e) => {
+      const x = e.clientX;
+      const y = e.clientY;
+      const hit = () => scatter(x, y);
+      if (swing) swing(hit);
+      else hit();
+      // A touch never fires pointerleave, so on a phone the pieces would stay
+      // scattered for good. Put them back on their own instead.
+      if (e.pointerType !== 'mouse') window.setTimeout(mend, 1500);
+    });
+    lens.addEventListener('pointerleave', mend);
+
+    let frame = 0;
+    let pending: [number, number] | null = null;
+    const onMove = (e: PointerEvent) => {
+      pending = [e.clientX, e.clientY];
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (!pending) return;
+        onReticleMove?.(pending[0], pending[1]);
+        if (!broken) apply(pending[0], pending[1]);
+      });
+    };
+
+    measure();
+    window.addEventListener('resize', measure, { passive: true });
+    window.addEventListener('scroll', measure, { passive: true });
+
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+    if (fine.matches) {
+      // --- The cursor over the name ---------------------------------------
+      // Nothing here said the heading could be clicked. The system cursor is
+      // swapped for a reticle that names the action.
+      const reticle = lens.parentElement?.querySelector<HTMLElement>('[data-reticle]');
+      if (reticle) {
+        document.body.appendChild(reticle);
+        lens.style.cursor = 'none';
+
+        const place = (x: number, y: number) => {
+          reticle.style.setProperty('--x', `${x}px`);
+          reticle.style.setProperty('--y', `${y}px`);
+        };
+
+        lens.addEventListener('pointerenter', (e) => {
+          place(e.clientX, e.clientY);
+          reticle.setAttribute('data-on', '');
+        });
+        lens.addEventListener('pointerleave', () => reticle.removeAttribute('data-on'));
+
+        // --- The swing -------------------------------------------------
+        // Back, then down through the point, a short bite past it, and
+        // home. Each click starts it over, so a quick run of clicks reads
+        // as someone working at the stone.
+        const pick = reticle.querySelector<HTMLElement>('[data-pick]');
+        const SWING = 320;
+        const LANDS = 0.56;
+        // The animation replaces the resting transform while it runs, so
+        // every frame carries the rest angle as well.
+        const REST = -45;
+        const at = (deg: number) => `rotate(${REST + deg}deg)`;
+        let motion: Animation | null = null;
+        let impact = 0;
+        if (pick) {
+          swing = (onImpact) => {
+            window.clearTimeout(impact);
+            motion?.cancel();
+            motion = pick.animate(
+              [
+                { transform: at(0), easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' },
+                { transform: at(32), offset: 0.38, easing: 'cubic-bezier(0.7, 0, 1, 0.5)' },
+                { transform: at(-9), offset: LANDS, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
+                { transform: at(5), offset: 0.76 },
+                { transform: at(0) },
+              ],
+              { duration: SWING },
+            );
+            impact = window.setTimeout(onImpact, SWING * LANDS);
+          };
+          // Out of the name before the head comes down: no blow lands, or
+          // the pieces would break after the mend and stay scattered.
+          lens.addEventListener('pointerleave', () => window.clearTimeout(impact));
+        }
+        window.addEventListener('blur', () => reticle.removeAttribute('data-on'));
+
+        onReticleMove = place;
+      }
+
+      window.addEventListener('pointermove', onMove, { passive: true });
+      document.addEventListener('pointerleave', clear);
+    } else {
+      // No pointer: sweep a wave across the name so it still breathes.
+      const start = performance.now();
+      const tick = (now: number) => {
+        if (broken) return requestAnimationFrame(tick);
+        const elapsed = (now - start) / 1000;
+        const period = 5.2;
+        const phase = (elapsed % period) / period;
+        for (let i = 0; i < glyphs.length; i++) {
+          const pos = i / Math.max(glyphs.length - 1, 1);
+          const d = Math.abs(pos - phase * 1.25 + 0.12);
+          const t = d > 0.26 ? 0 : 0.85 * (0.5 + 0.5 * Math.cos((d / 0.26) * Math.PI));
+          glyphs[i]!.style.setProperty('--t', t.toFixed(3));
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+</script>

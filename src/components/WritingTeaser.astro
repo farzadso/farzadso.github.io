@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content';
+import PostList from './PostList.astro';
+
+const all = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const posts = all.slice(0, 3);
+---
+
+<section class="section" id="writing" data-glow style={`--glow-color:#e0a53a`}>
+  <div class="shell">
+    <div class="section-head" data-reveal>
+      <p class="mono">Archive</p>
+      <h2>Writing</h2>
+    </div>
+
+    <p class="intro" data-reveal style="--i: 1">
+      I wrote these about Oracle APEX in 2017, when I was building plugins for
+      it. They are kept here because people still land on them.
+    </p>
+
+    <div data-reveal style="--i: 2">
+      <PostList posts={posts} reveal={false} />
+    </div>
+
+    <p class="more" data-reveal style="--i: 3">
+      <a class="mono link-quiet" href="/writing">All {all.length} posts</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .intro {
+    color: var(--ink-dim);
+    max-width: 58ch;
+    margin-bottom: 2.25rem;
+  }
+
+  .more { margin-top: 1.75rem; }
+  .more a { font-size: var(--step--1); text-decoration: none; }
+</style>

@@ -1,0 +1,170 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const fmt = post.data.pubDate.toLocaleDateString('en-GB', {
+  day: '2-digit',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<Base title={post.data.title} description={post.data.description}>
+  <article class="shell post">
+    <header>
+      <p class="mono rise" style="--i: 0">
+        <a class="back link-quiet" href="/writing">Writing</a>
+        <span aria-hidden="true">&nbsp;/&nbsp;</span>
+        <time datetime={post.data.pubDate.toISOString()}>{fmt}</time>
+      </p>
+
+      <h1 class="rise" style="--i: 1">{post.data.title}</h1>
+
+      {post.data.archived && (
+        <p class="flag mono rise" style="--i: 2">
+          Written in {post.data.pubDate.getFullYear()} and kept as an archive. Some of
+          it will be out of date.
+        </p>
+      )}
+    </header>
+
+    <div class="post-body rise" style="--i: 3">
+      <Content />
+    </div>
+
+    <footer class="rise" style="--i: 4">
+      <a class="mono link-quiet" href="/writing">&larr; All posts</a>
+    </footer>
+  </article>
+</Base>
+
+<style>
+  .post { padding-block: clamp(2.5rem, 2rem + 4vw, 4.5rem) clamp(3rem, 2rem + 4vw, 5rem); }
+
+  header { max-width: 42ch; }
+
+  h1 {
+    font-size: var(--step-3);
+    font-variation-settings: 'opsz' 36;
+    margin: 1rem 0 0;
+  }
+
+  .back { text-decoration: none; }
+  header .mono { font-size: var(--step--2); }
+
+  .flag {
+    margin-top: 1.5rem;
+    font-size: var(--step--2);
+    line-height: 1.7;
+    letter-spacing: 0.06em;
+    text-transform: none;
+    color: var(--ink-faint);
+    border-left: 1px solid var(--accent-dim);
+    padding-left: 0.9rem;
+  }
+
+  .post-body {
+    margin-top: clamp(2.5rem, 2rem + 3vw, 4rem);
+    padding-top: clamp(2.5rem, 2rem + 3vw, 4rem);
+    border-top: 1px solid var(--rule);
+  }
+
+  footer {
+    margin-top: 4rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  footer a { font-size: var(--step--1); text-decoration: none; }
+</style>
+
+<style is:global>
+  /* Long-form defaults, scoped to archived post bodies. */
+  .post-body { color: var(--ink-dim); }
+
+  .post-body > p,
+  .post-body > ul,
+  .post-body > ol,
+  .post-body > blockquote { max-width: var(--measure); }
+
+  .post-body h2, .post-body h3 {
+    color: var(--ink);
+    margin: 2.75rem 0 0.9rem;
+    font-size: var(--step-2);
+    font-variation-settings: 'opsz' 26;
+  }
+
+  .post-body h3 { font-size: var(--step-1); }
+
+  .post-body a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--accent-dim);
+    transition: color 0.3s var(--ease), border-color 0.3s var(--ease);
+  }
+
+  .post-body a:hover { color: var(--accent); border-color: var(--accent); }
+
+  .post-body img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 2rem 0;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    background: var(--ground-sunken);
+  }
+
+  .post-body code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: var(--ground-sunken);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 0.1em 0.35em;
+  }
+
+  .post-body pre {
+    background: var(--ground-sunken) !important;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1.1rem 1.25rem;
+    overflow-x: auto;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    margin: 1.75rem 0;
+  }
+
+  .post-body pre code {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: inherit;
+  }
+
+  .post-body ul, .post-body ol { padding-left: 1.2rem; }
+  .post-body li { margin-bottom: 0.5rem; }
+
+  .post-body blockquote {
+    margin: 1.75rem 0;
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--rule-strong);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    color: var(--ink);
+  }
+
+  .post-body hr { border: 0; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
+
+  .post-body table { width: 100%; border-collapse: collapse; margin: 1.75rem 0; font-size: 0.9rem; }
+  .post-body th, .post-body td { text-align: left; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--rule); }
+  .post-body th { color: var(--ink); font-weight: 500; }
+</style>

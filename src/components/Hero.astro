@@ -1,0 +1,191 @@
+---
+import { site } from '../data/site';
+import NameLens from './NameLens.astro';
+import MapleLeaf from './MapleLeaf.astro';
+import ProfileCard from './ProfileCard.astro';
+
+const links = [
+  { label: 'Email', href: `mailto:${site.email}`, text: site.email, icon: 'mail' },
+  { label: 'GitHub', href: site.github, text: 'farzadso', icon: 'github', card: 'github' },
+  { label: 'LinkedIn', href: site.linkedin, text: 'farzad-soltani', icon: 'linkedin', card: 'linkedin' },
+] as const;
+import { external } from '../lib/links';
+---
+
+<section class="hero" data-glow style={`--glow-color:#ff4d2e`}>
+  <img
+    class="portrait"
+    src="/assets/profile/farzad.webp"
+    alt=""
+    width="800"
+    height="1072"
+    decoding="async"
+    aria-hidden="true"
+  />
+
+  <div class="shell">
+    <p class="mono where rise" style="--i: 0">
+      <MapleLeaf size={15} />
+      {site.location}
+    </p>
+
+    <NameLens text={'Farzad\nSoltani'} />
+
+    <p class="lede rise" style="--i: 16">
+      Lead software engineer. I build products end to end, from the interface
+      people use down to the infrastructure underneath.
+    </p>
+
+    <p class="body rise" style="--i: 17">
+      Founding Lead Engineer at Supademo since October 2023, where I built the
+      product from the ground up and own the frontend, the backend and the
+      infrastructure. On my own time I build and ship apps, and most of this
+      page is about them. The rest of the time I'm gaming or out hiking with
+      my wife.
+    </p>
+
+    <ul class="actions rise" style="--i: 18">
+      {links.map((link) => (
+        <li class={'card' in link ? 'peek' : undefined} data-peek={'card' in link ? '' : undefined}>
+          {'card' in link && <ProfileCard kind={link.card} href={link.href} />}
+          <a href={link.href} aria-label={link.label} {...external(link.href)}>
+            <span class="ico" aria-hidden="true">
+              {link.icon === 'mail' && (
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2.5" y="4.5" width="19" height="15" rx="2.5" />
+                  <path d="m3.5 6.5 7.3 5.6a2 2 0 0 0 2.4 0l7.3-5.6" />
+                </svg>
+              )}
+              {link.icon === 'github' && (
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+                  <path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.1c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z" />
+                </svg>
+              )}
+              {link.icon === 'linkedin' && (
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+                  <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.25h4v11.5H3V9.25Zm6.5 0h3.83v1.57h.05c.53-.95 1.84-1.95 3.78-1.95 4.04 0 4.79 2.5 4.79 5.76v6.12h-4v-5.43c0-1.3-.03-2.96-1.86-2.96-1.86 0-2.14 1.4-2.14 2.86v5.53h-4V9.25Z" />
+                </svg>
+              )}
+            </span>
+            <span class="txt mono">{link.text}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-block: clamp(3rem, 2rem + 7vw, 7rem) clamp(3.5rem, 2rem + 6vw, 6.5rem);
+  }
+
+
+  /* He bleeds off the right edge of the page rather than sitting in the
+     middle of it: a rectangle, in colour, at full strength. Desaturated
+     and vignetted into an oval it read as a memorial portrait, which is
+     the one thing a photograph of a living person on his own site must
+     not do. The only softening left is where the picture approaches the
+     text and where it meets the header and the divider, and all of it is
+     straight, so no oval forms. The grain over the viewport falls on it
+     with everything else, which is what seats it on the page. */
+  .hero > .portrait {
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: clamp(17rem, 36vw, 32rem);
+    height: 100%;
+    object-fit: cover;
+    object-position: 46% 32%;
+    pointer-events: none;
+    filter: saturate(0.78) contrast(1.02);
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 2%, #000 46%),
+      linear-gradient(to bottom, transparent 1%, #000 20%, #000 80%, transparent 99%);
+    mask-image:
+      linear-gradient(to right, transparent 2%, #000 46%),
+      linear-gradient(to bottom, transparent 1%, #000 20%, #000 80%, transparent 99%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+    --portrait-opacity: 0.92;
+    opacity: 0;
+    animation: portrait-in 1.2s var(--ease-out-soft) 0.35s forwards;
+  }
+
+  /* A photograph shot in daylight is a lamp on a near-black page. Dimmed
+     and cooled a little, not faded out. */
+  :global(html[data-theme='dark']) .hero > .portrait,
+  :global(html:not([data-theme='light'])) .hero > .portrait {
+    filter: saturate(0.6) contrast(0.96) brightness(0.72);
+    --portrait-opacity: 0.68;
+  }
+
+  @keyframes portrait-in {
+    to { opacity: var(--portrait-opacity); }
+  }
+
+  /* Below this the paragraph reaches far enough right to run across him,
+     and there is no width left to give the picture that the text does not
+     need first. */
+  @media (max-width: 70rem) {
+    .hero > .portrait { display: none; }
+  }
+
+  .where {
+    color: var(--ink-dim);
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .lede { max-width: 32ch; }
+
+  .body {
+    margin-top: 1.75rem;
+    max-width: 54ch;
+    color: var(--ink-dim);
+  }
+
+  .actions {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    margin: clamp(2rem, 1.5rem + 2vw, 3rem) 0 0;
+  }
+
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+    color: var(--ink-dim);
+    padding: 0.45rem 0.9rem 0.45rem 0.55rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    transition:
+      color 0.3s var(--ease),
+      border-color 0.3s var(--ease),
+      background 0.3s var(--ease);
+  }
+
+  .actions a:hover, .actions a:focus-visible {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-wash);
+  }
+
+  .ico { display: grid; place-items: center; flex: none; }
+
+  .txt {
+    font-size: var(--step--2);
+    letter-spacing: 0.06em;
+    text-transform: none;
+    color: inherit;
+  }
+
+</style>

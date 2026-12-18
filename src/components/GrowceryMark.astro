@@ -1,0 +1,49 @@
+---
+// The Growcery basket. Geometry taken from the app's own mark so the two stay
+// identical; colours are the product's brand reds, which sit close enough to
+// this site's accent to belong.
+interface Props { size?: number; class?: string; }
+const { size = 56, class: className } = Astro.props;
+---
+
+<svg
+  class:list={['mark', className]}
+  style={`--mark-size:${size}px`}
+  viewBox="0 0 32 32"
+  width={size}
+  height={size}
+  fill="none"
+  role="img"
+  aria-label="Growcery"
+>
+  <g transform="translate(0 1.2)">
+    <path
+      d="M9.5 11.5V10a6.5 6.5 0 0 1 13 0v1.5"
+      class="handle"
+      stroke-width="2.6"
+      stroke-linecap="round"
+    />
+    <path
+      d="M5 14.2 L7 24.9 C7.35 26.5 8.6 27.6 10.2 27.6 L21.8 27.6 C23.4 27.6 24.65 26.5 25 24.9 L27 14.2 Z"
+      class="basket"
+    />
+    <path
+      d="M4.2 11h23.6a1.7 1.7 0 0 1 0 3.4H4.2a1.7 1.7 0 0 1 0-3.4Z"
+      class="rim"
+    />
+  </g>
+</svg>
+
+<style>
+  /* The deep coral reads as shadow on paper but vanishes on near-black,
+     so it lightens in the dark theme. Same trick the app uses. */
+  .handle { stroke: #ffa0a0; }
+  .basket { fill: #ff6b6b; }
+  .rim { fill: #ffa0a0; }
+
+  :global(html[data-theme='light']) .handle { stroke: #c62828; }
+  :global(html[data-theme='light']) .basket { fill: #ff4d4d; }
+  :global(html[data-theme='light']) .rim { fill: #c62828; }
+
+  .mark { display: block; }
+</style>
